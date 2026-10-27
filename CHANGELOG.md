@@ -16,6 +16,9 @@ release.
 
 ### Metrics
 
+- Mark metric `Start timestamps` specification as stable.
+  ([#5390](https://github.com/open-telemetry/opentelemetry-specification/pull/5390))
+
 ### Logs
 
 ### Baggage
