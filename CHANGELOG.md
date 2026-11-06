@@ -16,6 +16,11 @@ release.
 
 ### Metrics
 
+- Clarify that in `composable` View matching mode, View `attribute_keys` filters
+  replace the Instrument's `Attributes` advisory parameter rather than combining
+  with it via logical AND.
+  ([#5414](https://github.com/open-telemetry/opentelemetry-specification/pull/5414))
+
 ### Logs
 
 ### Baggage
