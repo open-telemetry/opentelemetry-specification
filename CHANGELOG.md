@@ -11,6 +11,10 @@ release.
 
 ### Traces
 
+- Clarify OpenTelemetry TraceState handling (`ot` key, `th` and `rv` ABNF,
+  trailing-zero encoding, representable threshold range, and empty `ot` entry
+  deletion).
+  ([#5446](https://github.com/open-telemetry/opentelemetry-specification/pull/5446))
 - Add Development span `Type` field to the traces data model.
   ([#5433](https://github.com/open-telemetry/opentelemetry-specification/pull/5433))
 
