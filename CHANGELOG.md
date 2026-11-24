@@ -74,6 +74,9 @@ release.
 - Specify how to resolve conflicting `target` info metrics when multiple
   resources map to the same `job` and `instance` labels.
   ([#5408](https://github.com/open-telemetry/opentelemetry-specification/pull/5408))
+- Specify how OpenTelemetry Entities map to and from the Prometheus data model
+  using the `otel_entity` info metric.
+  ([#5462](https://github.com/open-telemetry/opentelemetry-specification/pull/5462))
 
 ### SDK Configuration
 
