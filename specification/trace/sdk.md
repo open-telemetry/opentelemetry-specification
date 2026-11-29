@@ -22,7 +22,6 @@ weight: 3
   * [TracerConfig](#tracerconfig)
   * [Enabled](#enabled)
   * [SDK Span creation](#sdk-span-creation)
-    + [Span flags](#span-flags)
 - [Additional Span Interfaces](#additional-span-interfaces)
 - [Sampling](#sampling)
   * [Recording Sampled reaction table](#recording-sampled-reaction-table)
@@ -235,9 +234,7 @@ It MAY return `false` to support additional optimizations and features.
 
 When asked to create a Span, the SDK MUST act as if doing the following in order:
 
-1. If there is a valid parent trace ID, use it. Otherwise generate a new trace ID
-   (note: this must be done before calling `ShouldSample`, because it expects
-   a valid trace ID as input).
+1. If there is a valid parent trace ID, use it. Otherwise generate a new trace ID.
 2. Query the `Sampler`'s [`ShouldSample`](#shouldsample) method.
 3. Generate a new span ID for the `Span`, independently of the sampling decision.
    This is done so other components (such as logs or exception handling) can rely on
@@ -258,14 +255,6 @@ calling [`ShouldSample`](#shouldsample). If the span type does not conform to
 this syntax, the SDK SHOULD emit an error notifying the user about the invalid
 span type and MUST proceed with creating the span as if no span type was
 provided.
-
-#### Span flags
-
-The OTLP representation for Span and Span Link includes a 32-bit field declared as Span Flags.
-
-Bits 0-7 (8 least significant bits) of the Span Flags field are reserved for the 8 bits of Trace Context flags,
-specified in the [W3C Trace Context Level 2][W3CCONTEXTMAIN] Candidate Recommendation.
-[See the list of recognized flags](./api.md#spancontext).
 
 ## Additional Span Interfaces
 
