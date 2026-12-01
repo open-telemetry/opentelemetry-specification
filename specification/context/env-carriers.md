@@ -185,7 +185,7 @@ Example implementations:
 
 ## Process Instrumentation Guidelines
 
-**Status**: [Alpha](../document-status.md)
+**Status**: [Development](../document-status.md)
 
 > [!IMPORTANT]
 > This section is non-normative and adds no specification requirements.
