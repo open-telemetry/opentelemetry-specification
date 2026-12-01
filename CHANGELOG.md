@@ -55,6 +55,9 @@ release.
 - Specify how to resolve conflicting `target` info metrics when multiple
   resources map to the same `job` and `instance` labels.
   ([#5408](https://github.com/open-telemetry/opentelemetry-specification/pull/5408))
+- Clarify the OpenTelemetry Histogram to Prometheus Native Histogram with Custom
+  Buckets (NHCB) transformation for histograms without buckets.
+  ([#5490](https://github.com/open-telemetry/opentelemetry-specification/pull/5490))
 
 ### SDK Configuration
 

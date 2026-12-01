@@ -658,7 +658,16 @@ When converting to a Prometheus NHCB, only a single NHCB metric MUST be created:
   - `Count` is converted to Native Histogram `Count`.
   - `Sum`, if set, is converted to the Native Histogram `Sum`; otherwise, the
     metric point MUST be dropped.
-  - The dense `BucketCounts` are converted into the
+  - If both `ExplicitBounds` and `BucketCounts` are empty (a
+    [Histogram without buckets](../metrics/data-model.md#histogram)),
+    `CustomValues` MUST be left empty and the data point is treated as having a
+    single `+Inf` overflow bucket at index `0` with count `Count`:
+    - If `Count` is greater than zero, the overflow bucket MUST be represented
+      with a single span `{Offset: 0, Length: 1}` in `PositiveSpans` and a
+      single value `Count` in `PositiveDeltas`.
+    - If `Count` is zero, `PositiveSpans` and `PositiveDeltas` SHOULD be left
+      empty.
+  - Otherwise, the dense `BucketCounts` are converted into the
     [sparse bucket layout](https://prometheus.io/docs/specs/native_histograms/#buckets)
     in `PositiveSpans` and `PositiveDeltas` (even for buckets with negative
     boundaries).
