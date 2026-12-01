@@ -275,12 +275,20 @@ child does not use OpenTelemetry. Baggage can have been received through
 another carrier, such as an HTTP request, even when incoming environment
 extraction is `none`.
 Instrumentation documentation describes which launches are affected and how
-to disable injection when a child is outside the application's trust boundary.
+to disable injection. To prevent propagation across a trust boundary, disable
+injection for those launches and filter inherited propagation fields from the
+child environment.
 
-Before injecting, remove inherited fields identified by the configured
-propagators' [Fields](api-propagators.md#fields), using normalized names.
-This clears stale values for those fields when injection omits them. `Fields`
-may not include every field accepted during extraction. When replacing
+When incoming extraction is `none` and the configured propagators would write
+no propagation fields for the launch, use the environment the application
+would pass to the child.
+
+When injecting replacement context, first remove inherited fields identified by
+the configured propagators' [Fields](api-propagators.md#fields), using normalized
+names. For example, clear inherited `TRACESTATE` when injecting a new
+`TRACEPARENT` without trace state.
+
+`Fields` may not include every field accepted during extraction. When replacing
 inherited context, also clear known alternate fields that a child could
 extract. For example, [B3 extraction](api-propagators.md#b3-extract) accepts
 both single- and multi-header formats, while `Fields` lists only the configured
