@@ -59,13 +59,13 @@ follow the rules described below.
 
 Boolean values (`true` and `false`) SHOULD be converted to AnyValue's
 [bool_value](https://github.com/open-telemetry/opentelemetry-proto/blob/38b5b9b6e5257c6500a843f7fdacf89dd95833e8/opentelemetry/proto/common/v1/common.proto#L32)
-field, including in languages where booleans are a subtype of integers.
+field. For boolean values, this rule takes precedence over the integer
+conversion rules.
 
 #### Integer Values
 
-Integer values (excluding [boolean values](#boolean-values)) which are within
-the range of 64 bit signed numbers [-2^63..2^63-1] SHOULD be converted to
-AnyValue's
+Integer values which are within the range of 64 bit signed numbers
+[-2^63..2^63-1] SHOULD be converted to AnyValue's
 [int_value](https://github.com/open-telemetry/opentelemetry-proto/blob/38b5b9b6e5257c6500a843f7fdacf89dd95833e8/opentelemetry/proto/common/v1/common.proto#L33)
 field.
 
