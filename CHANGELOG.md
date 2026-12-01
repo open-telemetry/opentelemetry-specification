@@ -11,6 +11,8 @@ release.
 
 ### Traces
 
+- Add Development span `Type` field to the traces data model.
+  ([#5433](https://github.com/open-telemetry/opentelemetry-specification/pull/5433))
 - Clarify that `PRODUCER` and `CONSUMER` span kinds can describe deferred work
   within the same process, including in-memory worker queues.
   ([#4758](https://github.com/open-telemetry/opentelemetry-specification/issues/4758))
@@ -29,9 +31,16 @@ release.
 
 ### Common
 
+- Mark reserved attributes in semantic conventions as Stable.
+  ([#5434](https://github.com/open-telemetry/opentelemetry-specification/pull/5434))
+
 ### OpenTelemetry Protocol
 
 ### Compatibility
+
+- Stabilize the OpenTelemetry Exponential Histogram to Prometheus Native Histogram
+  with standard (exponential) schema transformation.
+  ([#5272](https://github.com/open-telemetry/opentelemetry-specification/pull/5272))
 
 ### SDK Configuration
 
@@ -41,6 +50,9 @@ release.
   ([#5437](https://github.com/open-telemetry/opentelemetry-specification/pull/5437))
 
 ### OTEPs
+
+- Add zstd as a specified OTLP compression codec.
+  ([#5321](https://github.com/open-telemetry/opentelemetry-specification/pull/5321))
 
 ## v1.63.0 (2026-11-23)
 
