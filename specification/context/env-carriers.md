@@ -215,7 +215,7 @@ Incoming context can be handled in three modes:
   explicit application choice to create an independent root takes precedence.
 - **`link`:** Add a link to the valid extracted span context on each eligible
   entry span, preserving its selected parent or root.
-- **`none` (default):** Skip automatic extraction of trace context and baggage.
+- **`none`:** Skip automatic extraction of trace context and baggage.
 
 Supply the parent or link at [span creation](../trace/api.md#span-creation),
 before sampling, preserving the extracted span context's remote status, trace
@@ -261,9 +261,8 @@ HTTP request, even when incoming environment extraction is `none`. To prevent
 propagation across a trust boundary, disable injection for those launches and
 filter inherited propagation fields from the child environment.
 
-When incoming extraction is `none` and the configured propagators would write
-no propagation fields for the launch, use the environment the application
-would pass to the child.
+When injection emits no propagation fields for a launch, use the environment
+the application would pass to the child.
 
 When the selected outgoing propagators emit one or more fields, clear the
 inherited fields they report through [Fields](api-propagators.md#fields) before
@@ -283,13 +282,18 @@ Enable automatic process context propagation explicitly, independently of
 general trace instrumentation. Provide independent controls for incoming
 extraction and child-process injection.
 
-For integrations explicitly enabled for process propagation, the recommended
-incoming mode is `none`. For example, a CI integration configured to join a
-trusted invocation's trace can select `parent`. An inherited propagation field
-may describe an earlier or unrelated invocation. Choosing `parent` or `link`
-accepts context from the invocation's environment. Valid propagation fields
-carry no proof of origin and can affect trace correlation, sampling decisions,
-and downstream baggage.
+For integrations explicitly enabled for process propagation, `parent` is the
+recommended incoming mode when the instrumentation can identify the
+invocation, the environment supplied for it, and its entry spans. Use `none`
+when the instrumentation cannot establish that boundary, for example when
+an agent only has a shared startup environment. At a defined invocation
+boundary, an explicitly configured incoming mode takes precedence over the
+default. Outgoing-only configuration leaves incoming extraction disabled.
+
+An inherited propagation field may describe an earlier or unrelated
+invocation. Both `parent` and `link` accept context from the invocation's
+environment. Valid propagation fields carry no proof of origin and can affect
+trace correlation, sampling decisions, and downstream baggage.
 
 The recommended outgoing default is trace context injection for supported
 launches covered by the opt-in. Sending live baggage to child processes is a
