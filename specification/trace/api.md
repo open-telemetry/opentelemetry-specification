@@ -793,8 +793,7 @@ These are the possible `SpanKind`s:
   a new `PRODUCER` span per message to be created.
 * `CONSUMER` indicates that the span represents the processing of an operation
   initiated by a producer, where the producer does not wait for the outcome.
-* `INTERNAL` Default value. Indicates that the span represents an internal
-  operation within an application.
+* `INTERNAL` Default value. 
 
 To summarize the interpretation of these kinds:
 
