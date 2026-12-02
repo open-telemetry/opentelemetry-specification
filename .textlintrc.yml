@@ -14,6 +14,7 @@ filters:
       # src attribute in figure Hugo template:
       - /src=".*?"/
       # Other:
+      - website
       - /<https?:\/\/.*?>/ # Raw URLs
       - /\[.+\/\w+\]/ # Paths in square brackets to look like URLs
 rules:
