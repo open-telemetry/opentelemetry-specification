@@ -611,6 +611,13 @@ be converted following the rules below:
   of the `ExplicitBounds` value. For each bucket the explicit bound is
   converted to the upper bound and the sum of all bucket counts up to
   and including the current bucket is converted to the cumulative count.
+  When the output protocol represents bucket boundaries as `le` label values,
+  the `le` label value for positive infinity MUST be `+Inf`, and other `le`
+  label values SHOULD be formatted according to the
+  [OpenMetrics Canonical Numbers](https://github.com/prometheus/OpenMetrics/blob/v1.0.0/specification/OpenMetrics.md#considerations-canonical-numbers)
+  rules (for example, `1.0` instead of `1` and `1e-05` instead of `0.00001`)
+  so series identity stays consistent across Prometheus scrape and push
+  protocols.
 - If set, `StartTimeUnixNano` SHOULD be transformed into Prometheus `StartTime`,
   following the appropriate format used by each Prometheus protocol.
 - `Min` and `Max` are not used.
@@ -778,9 +785,15 @@ converted to a Prometheus Summary as follows:
   [`Metric Attributes`](#metric-attributes) section.
 - The count is converted to the Summary's count.
 - The sum is converted to the Summary's sum.
-- Quantiles are converted to the Summary's quantiles. The `quantile` label
-  value MUST be the stringified floating point value of each quantile (between
-  0.0 and 1.0), starting from lowest to highest, and all being non-negative.
+- Quantiles are converted to the Summary's quantiles. When the output
+  protocol represents quantiles as `quantile` label values, the `quantile`
+  label value MUST be the stringified floating point value of each quantile
+  (between 0.0 and 1.0), starting from lowest to highest, and all being
+  non-negative. In this case, the `quantile` label value SHOULD be formatted
+  according to the
+  [OpenMetrics Canonical Numbers](https://github.com/prometheus/OpenMetrics/blob/v1.0.0/specification/OpenMetrics.md#considerations-canonical-numbers)
+  rules (for example, `0.0` and `1.0` instead of `0` and `1`) so series
+  identity stays consistent across Prometheus scrape and push protocols.
   The value of each quantile is the computed value of the quantile point.
 - When using a push protocol, such as Prometheus Remote Write,
   `time_unix_nano` is converted to the Summary's timestamp. Explicit timestamps

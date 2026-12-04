@@ -35,6 +35,9 @@ release.
 
 ### Compatibility
 
+- Specify OpenMetrics Canonical Numbers formatting for Prometheus histogram `le`
+  and summary `quantile` label values.
+  ([#5501](https://github.com/open-telemetry/opentelemetry-specification/pull/5501))
 - Stabilize the OpenTelemetry Exponential Histogram to Prometheus Native Histogram
   with standard (exponential) schema transformation.
   ([#5272](https://github.com/open-telemetry/opentelemetry-specification/pull/5272))
