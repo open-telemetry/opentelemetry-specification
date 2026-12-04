@@ -11,6 +11,9 @@ release.
 
 ### Traces
 
+- Add Development span `Type` field to the traces data model.
+  ([#5433](https://github.com/open-telemetry/opentelemetry-specification/pull/5433))
+
 ### Metrics
 
 ### Logs
@@ -35,6 +38,10 @@ release.
 
 ### Compatibility
 
+- Stabilize the OpenTelemetry Exponential Histogram to Prometheus Native Histogram
+  with standard (exponential) schema transformation.
+  ([#5272](https://github.com/open-telemetry/opentelemetry-specification/pull/5272))
+
 ### SDK Configuration
 
 ### Supplementary Guidelines
@@ -43,6 +50,9 @@ release.
   ([#5437](https://github.com/open-telemetry/opentelemetry-specification/pull/5437))
 
 ### OTEPs
+
+- Add zstd as a specified OTLP compression codec.
+  ([#5321](https://github.com/open-telemetry/opentelemetry-specification/pull/5321))
 
 ## v1.63.0 (2026-11-23)
 
