@@ -45,6 +45,12 @@ release.
   `prometheus.instance` fallback (without bare underscore recognition), and
   specify complete-Resource `UUIDv5` synthesis for entity-bearing Resources.
   ([#5497](https://github.com/open-telemetry/opentelemetry-specification/pull/5497))
+- Add Phase 2 Prometheus Resource translation separating complete OpenTelemetry
+  Resource identity into a dedicated persisted `otel_resource_id` label and
+  returning `job` and `instance` to descriptive scrape coordinates on `target`
+  info for eligible entity-bearing Resources, with `otel_resource_id`-based
+  re-scrape correlation and relay rules.
+  ([#5498](https://github.com/open-telemetry/opentelemetry-specification/pull/5498))
 
 ### SDK Configuration
 

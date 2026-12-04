@@ -34,6 +34,7 @@ aliases:
     + [Scraping metrics (pull)](#scraping-metrics-pull)
     + [Remote Write metrics (push)](#remote-write-metrics-push)
     + [Entity-Aware Prometheus-to-OTLP Translation](#entity-aware-prometheus-to-otlp-translation)
+    + [Resource-ID Correlation and Relay](#resource-id-correlation-and-relay)
 - [OTLP Metric points to Prometheus](#otlp-metric-points-to-prometheus)
   * [Metric Metadata](#metric-metadata-1)
   * [Instrumentation Scope](#instrumentation-scope-1)
@@ -49,6 +50,8 @@ aliases:
   * [Resource Attributes](#resource-attributes-1)
     + [Single-Resource Pull Exporters](#single-resource-pull-exporters)
     + [Multi-Resource Translators](#multi-resource-translators)
+      - [Phase 1: Job and Instance Join Key](#phase-1-job-and-instance-join-key)
+      - [Phase 2: Dedicated Resource Identifier](#phase-2-dedicated-resource-identifier)
 
 <!-- END doctoc -->
 
@@ -383,6 +386,9 @@ following labels, which MUST NOT be copied:
 
 - `__name__`,
 - `job` and `instance`,
+- `otel_resource_id` (provisional working name for the Phase 2 Resource
+  identifier label; see
+  [Resource-ID Correlation and Relay](#resource-id-correlation-and-relay)),
 - labels with empty values,
 - the `le` label of classic Prometheus histogram buckets,
 - the `quantile` label of Prometheus summaries,
@@ -396,11 +402,14 @@ metric samples are not turned into data points.
 
 **Status**: [Development](../document-status.md)
 
-In Prometheus metrics, the `job` and `instance` labels are used as join keys
-between metrics and the `target` info metric. Therefore, a new Resource MUST be
-created for each `job` and `instance` pair encountered in the metric labels,
-except for the `target` info metric, which supplies correlated Resource
-attributes.
+In Prometheus metrics without a non-empty `otel_resource_id` label, the `job`
+and `instance` labels are used as join keys between metrics and the `target`
+info metric. Therefore, for series without a non-empty `otel_resource_id`
+label, a new Resource MUST be created for each `(job, instance)` pair
+encountered in the metric labels, except for the `target` info metric, which
+supplies correlated Resource attributes. Series carrying a non-empty
+`otel_resource_id` label are instead grouped and correlated as specified in
+[Resource-ID Correlation and Relay](#resource-id-correlation-and-relay).
 
 To preserve scrape coordinates separately from OpenTelemetry service identity
 and allow disabling default `service.name` and `service.instance.id` derivation
@@ -585,6 +594,61 @@ When a translator emits `EntityRef` entries:
   verbatim, MUST NOT add a synthetic scrape-target entity beside a relayed or
   known application entity, and MUST NOT silently repair or discard invalid
   `EntityRef` entries.
+
+#### Resource-ID Correlation and Relay
+
+**Status**: [Development](../document-status.md)
+
+The rules below apply to incoming Prometheus series carrying a non-empty
+`otel_resource_id` label (provisional working name) on both pull scrapes and
+Prometheus Remote Write requests. In mixed scrapes or requests, series without
+a non-empty `otel_resource_id` label continue using `(job, instance)` grouping
+and the Phase 1 rules above.
+
+- Translators MUST group ordinary metrics into one Resource per distinct
+  non-empty `otel_resource_id` and associate `target` info (including
+  multi-contributor agreement merging and Remote Write cross-request caching,
+  current-request precedence, and stale-sample retirement) by
+  `otel_resource_id` rather than by `(job, instance)`.
+- Translators MUST exclude `otel_resource_id` when converting `target` info
+  labels to Resource attributes, MUST NOT store `otel_resource_id` as a raw
+  Resource attribute, and MUST NOT recursively hash `otel_resource_id` into a
+  new Resource ID.
+- For scraped metrics carrying `otel_resource_id`, translators SHOULD NOT
+  attach the pull scraper's own target attributes (`job`, `instance`,
+  `server.address`, `server.port`, `url.scheme`, or service discovery metadata
+  of the scraped endpoint) as raw identifying Resource attributes, because
+  those describe the intermediate scraped endpoint rather than the identified
+  Resource and alter complete Resource identity.
+- For Phase 2 end-state input (where `job` and `instance` are absent from
+  ordinary translated series and carried on `target` info solely as scrape
+  provenance), when the associated `target` info metric carries non-empty `job`
+  and `instance` labels (preserved via Remote Write or `honor_labels: true` on
+  federated pull scrapes), translators MUST store them as `prometheus.job` and
+  `prometheus.instance` (referenced via `description_keys` of the single
+  appropriate entity when entities are present).
+- When complete Resource identity (via a future `EntityRef` exposition relay
+  mechanism) is available alongside `otel_resource_id`, translators MUST
+  recompute the expected `otel_resource_id` and treat any mismatch as an error
+  per [error handling guidelines](../error-handling.md); translators MUST NOT
+  silently merge distinct Resources.
+- Translators MUST NOT silently demote a source-authored identifying
+  scrape-target entity to force Phase 2 eligibility.
+
+<!-- TODO: specify how an opaque otel_resource_id is carried through OTLP
+without polluting raw Resource identity when EntityRef entries are not yet
+relayed on the Prometheus wire. Until specified, otel_resource_id correlates
+target info within the scrape or Remote Write request, and without relayed
+EntityRef entries downstream OTLP-to-Prometheus translation falls back to
+Phase 1. -->
+
+> [!NOTE]
+> _Non-normative federation and migration notes:_ Pull federation requires
+> `honor_labels: true` to preserve original `job` and `instance` labels on
+> `target` info. During Stage 2 dual-label migration (described under
+> [Phase 2: Dedicated Resource Identifier](#phase-2-dedicated-resource-identifier)),
+> `job` and `instance` on `target` info still carry Phase 1 semantics rather
+> than scrape-only provenance until Stage 4.
 
 ## OTLP Metric points to Prometheus
 
@@ -971,14 +1035,29 @@ the OpenTelemetry Collector's Prometheus exporter exposing a
 endpoint),
 [Prometheus Remote Write](https://prometheus.io/docs/specs/prw/remote_write_spec_2_0/)
 exporters, and Prometheus OTLP ingestion endpoints — metrics from multiple
-Resources are emitted together and require disambiguation. Because classic
-Prometheus exposition and Remote Write formats have no native Resource
-dimension, [`job` and `instance`](https://prometheus.io/docs/concepts/jobs_instances/)
-labels distinguish targets and serve as the join key between ordinary metrics
-and `target` info.
+Resources are emitted together and require disambiguation. Multi-resource
+translation is specified in two phases:
 
-Multi-resource translators MUST select `job` and `instance` for each Resource
-in the following order:
+- [Phase 1](#phase-1-job-and-instance-join-key) preserves compatibility with
+  [`job` and `instance`](https://prometheus.io/docs/concepts/jobs_instances/)
+  as the join key between ordinary metrics and `target` info, and serves as the
+  fallback for Resources ineligible for Phase 2.
+- [Phase 2](#phase-2-dedicated-resource-identifier) introduces a dedicated
+  persisted Resource identifier label (`otel_resource_id`) as the join key for
+  eligible entity-bearing Resources and returns `job` and `instance` to
+  representing scrape coordinates only.
+
+##### Phase 1: Job and Instance Join Key
+
+**Status**: [Development](../document-status.md)
+
+Because classic Prometheus exposition and Remote Write formats have no native
+Resource dimension, [`job` and `instance`](https://prometheus.io/docs/concepts/jobs_instances/)
+labels distinguish targets and serve as the join key between ordinary metrics
+and `target` info in Phase 1.
+
+Multi-resource translators operating in Phase 1 MUST select `job` and
+`instance` for each Resource in the following order:
 
 1. **Valid `EntityRef` entries present:** Synthesize `job` and `instance` from
    complete Resource identity — the structured set of entity identities (each
@@ -1081,5 +1160,108 @@ on presence and value, omitting conflicting attributes with a warning.
 >   disable default `service.*` derivation only after downstream consumers
 >   support the fallback. Separately, deploy entity-aware consumers before
 >   enabling producer `EntityRef` emission.
+
+##### Phase 2: Dedicated Resource Identifier
+
+**Status**: [Development](../document-status.md)
+
+Phase 2 separates complete OpenTelemetry Resource identity from Prometheus
+scrape coordinates by assigning Resource identity its own reserved, persisted
+Prometheus label (`otel_resource_id`, provisional working name — not a
+discovery-only `__meta_*` label) and returning `job` and `instance` to
+representing scrape coordinates only.
+
+**Eligibility:**
+
+- Phase 2 applies only to Resources with valid `EntityRef` entries where any
+  `prometheus.job` and `prometheus.instance` attributes present are strictly
+  descriptive — referenced solely via `description_keys` of a single entity
+  that has its own non-empty identifying set, never unassociated, and never
+  copied across multiple entities.
+- Invalid or malformed `EntityRef` entries MUST follow entity validation error
+  handling per [error handling guidelines](../error-handling.md) and MUST NOT
+  activate Phase 2 or Phase 1 fallback.
+- Entity-less Resources and Resources whose `prometheus.job` or
+  `prometheus.instance` attributes lack a valid descriptive owner (including
+  Resources carrying a source-authored `prometheus.scrape_target` entity) MUST
+  remain on [Phase 1](#phase-1-job-and-instance-join-key).
+
+**Reserved label and Resource-ID computation:**
+
+- Translators MUST compute `otel_resource_id` as a versioned deterministic
+  `UUIDv5` over complete Resource identity — the canonically ordered set of
+  entity identities (each entity's `type` and typed identifying attributes)
+  plus all Resource attributes not associated with any entity, excluding
+  attributes referenced solely through `description_keys`.
+  <!-- TODO: standardize the UUIDv5 namespace, canonical complete-Resource
+  serialization, Entity Schema URL normalization/handling, and
+  contextual-identity field handling. -->
+- Translators MUST attach `otel_resource_id` to every ordinary translated
+  metric series and its `target` info metric
+  (`metric{otel_resource_id="R", ...}` and
+  `target_info{otel_resource_id="R", ...}`).
+- Because `otel_resource_id` is the Resource join key, colliding data point
+  attributes MUST NOT be concatenated with `;` into `otel_resource_id` (an
+  explicit precedence carve-out from
+  [`Metric Attributes`](#metric-attributes)). An input data point carrying an
+  attribute that translates to `otel_resource_id` MUST NOT be silently
+  overwritten; translators MUST drop the conflicting data point and report an
+  error per [error handling guidelines](../error-handling.md).
+
+**Scrape coordinates and `target` info lifecycle:**
+
+- In the Phase 2 end state, translators MUST NOT add `job` or `instance` labels
+  to ordinary translated metric series.
+- When a Phase 2-eligible Resource carries descriptive `prometheus.job` and
+  `prometheus.instance` attributes that are both non-empty strings, translators
+  MUST emit them as `job` and `instance` on `target` info
+  (`target_info{otel_resource_id="R", job="J", instance="I", ...}`) and MUST
+  NOT also emit them redundantly as `prometheus_job` or `prometheus_instance`
+  on `target` info.
+- If only one of `prometheus.job` or `prometheus.instance` is present, or
+  either is empty or non-string, translators MUST emit neither `job` nor
+  `instance` on `target` info, SHOULD report a warning, and MUST retain any
+  unusable attribute as stringified ordinary `target` info metadata.
+- OTLP-native Resources without scrape provenance MUST NOT gain synthesized
+  `job` or `instance` labels on either ordinary series or `target` info.
+- On Phase 2 `target` info, `otel_resource_id`, `job`, and `instance` are
+  reserved exclusively for the Resource ID and descriptive scrape provenance
+  (even when no scrape provenance is present, so a raw attribute literally
+  named `job` or `instance` cannot masquerade as scrape provenance on
+  re-scrape). Any colliding raw Resource attribute that translates to
+  `otel_resource_id`, `job`, or `instance` MUST be omitted from Phase 2
+  `target` info (never concatenated with `;`) and SHOULD be reported as a
+  warning. If no labels other than `otel_resource_id` would remain on `target`
+  info, translators MAY omit the `target` info metric.
+- For Phase 2 Resources, there MUST be at most one active `target` info metric
+  exported for each unique `otel_resource_id`.
+- When a Resource's descriptive scrape pair changes for an existing
+  `otel_resource_id`, the previous `target` info series MUST be expired or
+  marked [stale](https://github.com/prometheus/prometheus/blob/main/model/value/value.go).
+  Simultaneous differing scrape pairs for a single `otel_resource_id` are
+  outside the initial Phase 2 profile and MUST NOT be silently merged or
+  arbitrarily chosen.
+
+> [!NOTE]
+> _Non-normative migration and compatibility guidance:_
+>
+> - **Pull scraping semantics:** Downstream Prometheus pull scrapers still
+>   attach scrape-target `job` and `instance` labels to scraped series under
+>   Prometheus scraping semantics, which is why Phase 2 re-scrape correlation
+>   keys on `otel_resource_id` rather than `(job, instance)`.
+> - **Staged migration:**
+>   1. Deploy [Phase 1](#phase-1-job-and-instance-join-key) (`job`/`instance`
+>      provenance and fallback).
+>   2. Opt into a dual-label transition emitting `otel_resource_id` alongside
+>      Phase 1's `job` and `instance` on eligible entity-bearing Resources so
+>      existing Phase 1 joins continue working during migration. Adding a
+>      non-empty label creates new Prometheus time series (series-identity
+>      churn under the Prometheus data model) and requires planned rollout.
+>   3. Migrate `target` info joins, PromQL `info()`, exporters, dashboards,
+>      recording rules, and alerts to `otel_resource_id`.
+>   4. In a future Prometheus major version, stop emitting `job` and `instance`
+>      on ordinary translated series, stop synthesizing them for OTLP-native
+>      Resources, and switch `target` info's `job` and `instance` exclusively
+>      to descriptive scrape provenance.
 
 [metricMetadata]: https://github.com/open-telemetry/opentelemetry-proto/blob/c451441d7b73f702d1647574c730daf7786f188c/opentelemetry/proto/metrics/v1/metrics.proto#L199
