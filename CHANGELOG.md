@@ -38,6 +38,16 @@ release.
 - Stabilize the OpenTelemetry Exponential Histogram to Prometheus Native Histogram
   with standard (exponential) schema transformation.
   ([#5272](https://github.com/open-telemetry/opentelemetry-specification/pull/5272))
+- Allow Prometheus-to-OTLP translators to store scrape `job` and `instance`
+  labels as the `prometheus.job` and `prometheus.instance` Resource attributes
+  and, when they do, to stop deriving `service.name` and `service.instance.id`
+  from them. OTLP-to-Prometheus translation still derives `job` and `instance`
+  from `service.*` attributes, and uses `prometheus.job` and
+  `prometheus.instance` only for Resources without `service.*` attributes. In
+  the Stable `Metric Attributes` section, non-empty `job` and `instance` labels
+  now take precedence over colliding attributes instead of being concatenated
+  with them.
+  ([#5499](https://github.com/open-telemetry/opentelemetry-specification/pull/5499))
 
 ### SDK Configuration
 
