@@ -14,7 +14,6 @@ filters:
       # src attribute in figure Hugo template:
       - /src=".*?"/
       # Other:
-      - website
       - /<https?:\/\/.*?>/ # Raw URLs
       - /\[.+\/\w+\]/ # Paths in square brackets to look like URLs
 rules:
@@ -30,6 +29,7 @@ rules:
       - 'Local[ -]?Storage'
       - 'readme(s)?'
       - 'to-?do(s)?(?=[ ,.])'
+      - 'web[- ]?site(s)?'
       - "indexes\\b"
       - "repo\\b"
       - 'KeyValue(?:AndUnit)?'
