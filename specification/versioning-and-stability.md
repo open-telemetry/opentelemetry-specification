@@ -472,11 +472,10 @@ API support is defined as follows.
 
 * Throughout the LTS period for a superseded API major version, the language
   implementation MUST maintain at least one SDK version that supports the latest
-  minor release of that API major version. This requirement MAY be met by
-  maintaining an older SDK release line.
-  Bug and security fixes MUST be backported to the SDK release line maintained
-  for LTS. Additional feature development on that release line is
-  NOT RECOMMENDED.
+  minor release of that API major version, including bug and security fixes.
+  This requirement MAY be met by maintaining an older SDK release line, in which
+  case bug and security fixes MUST be backported to that release line and
+  additional feature development on it is NOT RECOMMENDED.
 
 * Contrib packages available when the API is versioned MUST continue to be maintained for the duration of LTS.
 Bug and security fixes will be backported.
