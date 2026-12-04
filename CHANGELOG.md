@@ -38,6 +38,10 @@ release.
 - Stabilize the OpenTelemetry Exponential Histogram to Prometheus Native Histogram
   with standard (exponential) schema transformation.
   ([#5272](https://github.com/open-telemetry/opentelemetry-specification/pull/5272))
+- Clarify that metric data point attributes and specification-added labels take
+  precedence over copied resource attributes on exact-key and post-normalization
+  Prometheus label collisions, without cross-source `;`-concatenation.
+  ([#5493](https://github.com/open-telemetry/opentelemetry-specification/pull/5493))
 
 ### SDK Configuration
 

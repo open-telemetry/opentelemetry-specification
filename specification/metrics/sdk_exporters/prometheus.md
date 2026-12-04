@@ -136,6 +136,15 @@ By default, it MUST NOT add any resource attributes as metric labels.
 The configuration SHOULD allow the user to select resource attributes to
 [include or exclude](https://opentelemetry.io/docs/specs/otel-config/types/#type-experimentalprometheusmetricexporter).
 Copied Resource attributes MUST NOT be excluded from the `target_info` metric.
+Copied resource attributes MUST follow the label-name conversion and
+within-collection collision rules in
+[Metric Attributes](../../compatibility/prometheus_and_openmetrics.md#metric-attributes).
+Metric data point attributes and specification-added labels (such as
+`otel_scope_*`) MUST NOT be overwritten, concatenated with, or duplicated by a
+copied resource attribute that maps to the same Prometheus label name; the
+colliding resource attribute MUST NOT be added to the metric data point.
+Exporters MAY treat a metric data point attribute or specification-added label
+with an empty converted value as absent when checking for collisions.
 The option MAY be named `resource_constant_labels`.
 
 ### Translation Strategy
