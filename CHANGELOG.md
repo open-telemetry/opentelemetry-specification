@@ -9,6 +9,10 @@ release.
 
 ### Context
 
+- Add non-normative Development guidance for opt-in process context propagation
+  through environment variables.
+  ([#5421](https://github.com/open-telemetry/opentelemetry-specification/pull/5421))
+
 ### Traces
 
 - Add Development span `Type` field to the traces data model.

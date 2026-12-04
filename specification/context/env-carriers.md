@@ -1,6 +1,6 @@
 # Environment Variables as Context Propagation Carriers
 
-**Status**: [Stable](../document-status.md)
+**Status**: [Stable](../document-status.md) except where otherwise specified
 
 <details>
 <summary>Table of Contents</summary>
@@ -14,7 +14,12 @@
     + [Environment Variable Immutability](#environment-variable-immutability)
     + [Process Spawning](#process-spawning)
     + [Security](#security)
-- [Implementation Guidelines](#implementation-guidelines)
+- [Carrier Implementation Guidelines](#carrier-implementation-guidelines)
+- [Process Instrumentation Guidelines](#process-instrumentation-guidelines)
+  * [Incoming Context](#incoming-context)
+  * [Child Process Injection](#child-process-injection)
+  * [Configuration and Defaults](#configuration-and-defaults)
+  * [Manual Propagation](#manual-propagation)
 
 <!-- END doctoc -->
 
@@ -104,8 +109,7 @@ that name normalizes to `X_B3_TRACEID`.
 > variable whose name differs from the normalized key only by case. For example,
 > if a Windows process environment contains `traceparent`, reading the
 > normalized key `TRACEPARENT` may return the value of `traceparent`.
-
-> [!NOTE]
+>
 > This normalization is consistent with the environment variable naming rules
 > defined in [POSIX.1-2024](https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap08.html).
 
@@ -150,7 +154,9 @@ with appropriate permissions.
 - Multi-tenant environments have extra exposure risk when environment variables
   are visible to other processes or users with appropriate permissions.
 
-## Implementation Guidelines
+<a id="implementation-guidelines"></a>
+
+## Carrier Implementation Guidelines
 
 > [!IMPORTANT]
 > This section is non-normative and provides implementation guidance only. It
@@ -175,6 +181,137 @@ Example implementations:
 - [OpenTelemetry JavaScript implementation][jsi]
 - [OpenTelemetry Python implementation][pi]
 - [OpenTelemetry Swift implementation][si]
+
+## Process Instrumentation Guidelines
+
+**Status**: [Development](../document-status.md)
+
+> [!IMPORTANT]
+> This section is non-normative and adds no specification requirements.
+
+This section describes how agents, framework integrations, test runners, and
+wrappers use [environment carriers](#carrier-implementation-guidelines) to
+propagate context at invocation and child-process launch boundaries. Both
+directions use configured [propagators](api-propagators.md#global-propagators)
+and [key name normalization](#key-name-normalization).
+
+### Incoming Context
+
+When extraction is enabled, extract once from the environment supplied for the
+invocation, after the instrumentation's propagators are configured. A command
+can use its launch environment. A long-running build daemon uses the
+environment supplied with the current build invocation.
+
+The instrumentation defines the invocation boundary and identifies which spans
+it creates as entry points. For example, an enclosing job span can be the
+sole entry span. A test runner without an enclosing span can use each test
+attempt's top-level span as an entry span. A short-lived, single-purpose
+command can use the process lifetime as the scope of its one invocation.
+
+Incoming context can be handled in three modes:
+
+- **`parent`:** Use a valid extracted span context as the remote parent of each
+  eligible entry span. An existing current span, a supplied parent, or an
+  explicit application choice to create an independent root takes precedence.
+- **`link`:** Add a link to the valid extracted span context on each eligible
+  entry span, preserving its selected parent or root.
+- **`none`:** Skip automatic extraction of trace context and baggage.
+
+Supply the parent or link at [span creation](../trace/api.md#span-creation),
+before sampling, preserving the extracted span context's remote status, trace
+flags, and trace state. When using an extracted parent, the instrumentation
+supplies it in the context with which it creates the entry span. Under the
+[Trace API parent-selection rules](../trace/api.md#determining-the-parent-span-from-a-context),
+a `Context` supplied to span creation without a `Span` produces a root span.
+
+With [ParentBased](../trace/sdk.md#parentbased), the selected parent or root
+determines which sampler is called in `link` mode. Samplers can also consider
+links supplied at span creation.
+
+Both `parent` and `link` use baggage accepted by their configured propagators.
+When only baggage is available, add it to the invocation context and use the
+span's normal parent and links. Application baggage values take
+precedence on matching keys. Apply extracted baggage once at the invocation
+boundary so that subsequent changes and removals follow normal inheritance.
+
+Use the invocation context for work that belongs to the invocation, including
+its asynchronous work. When activating an implicit context, restore the
+previous context afterward.
+
+### Child Process Injection
+
+When child-process injection is enabled, copy the environment the application
+would pass to the child. Inject the selected current propagation context into
+the copy, preserving the parent environment and caller-owned launch settings.
+
+Explicit application settings for child propagation fields, including
+removals, take precedence. Keep the application's fields for a propagation
+format together so injected values cannot be paired with application-supplied
+values from a different context. If a launch API exposes a complete
+caller-supplied environment and lacks the information to identify explicit
+changes to individual fields, use that environment as supplied by default.
+For example, Go treats a non-nil `Cmd.Env` as a supplied environment regardless
+of how the caller populated the slice. For launch APIs that only expose the
+effective environment, document what can be detected and how to disable
+injection for manually prepared environments.
+
+Child code can read inherited and injected fields directly from its
+environment. Outgoing baggage can originate in another carrier, such as an
+HTTP request, even when incoming environment extraction is `none`. To prevent
+propagation across a trust boundary, disable injection for those launches and
+filter inherited propagation fields from the child environment.
+
+When injection emits no propagation fields for a launch, use the environment
+the application would pass to the child.
+
+When the selected outgoing propagators emit one or more fields, clear the
+inherited fields they report through [Fields](api-propagators.md#fields) before
+applying the output. A combined propagator can therefore clear inherited trace
+fields when it emits only baggage.
+Normalize the field names and match them using the destination environment's
+lookup rules, including case-insensitive matching on Windows. Clearing the
+listed fields removes inherited values even when the propagator omits those
+fields from the replacement.
+
+Applications can supply a filtered child environment to remove inherited
+propagation fields outside the set reported by those propagators.
+
+### Configuration and Defaults
+
+Enable automatic process context propagation explicitly, independently of
+general trace instrumentation. Provide independent controls for incoming
+extraction and child-process injection.
+
+For integrations explicitly enabled for process propagation, `parent` is the
+recommended incoming mode when the instrumentation can identify the
+invocation, the environment supplied for it, and its entry spans. Use `none`
+when the instrumentation cannot establish that boundary, for example when
+an agent only has a shared startup environment. At a defined invocation
+boundary, an explicitly configured incoming mode takes precedence over the
+default. Outgoing-only configuration leaves incoming extraction disabled.
+
+An inherited propagation field may describe an earlier or unrelated
+invocation. Both `parent` and `link` accept context from the invocation's
+environment. Valid propagation fields carry no proof of origin and can affect
+trace correlation, sampling decisions, and downstream baggage.
+
+The recommended outgoing default is trace context injection for supported
+launches covered by the opt-in. Sending live baggage to child processes is a
+separate explicit choice. An integration can select propagators for outbound
+process propagation. If it can only inject a combined trace context and
+baggage propagator, enable that combination for child launches explicitly.
+
+Configuration belongs to the instrumentation and can vary by language and
+technology. Document which spans and launches are covered, the defaults and
+configuration controls, the precedence for application-supplied child
+environments, and the behavior without a valid current span.
+
+### Manual Propagation
+
+Applications and instrumentation can implement propagation using the existing
+propagator and Context APIs. The
+[Go examples](https://pkg.go.dev/go.opentelemetry.io/contrib/propagators/envcar)
+illustrate extraction at startup and injection into a child's environment.
 
 [di]: https://github.com/open-telemetry/opentelemetry-dotnet/blob/main/src/OpenTelemetry.Api/Context/Propagation/EnvironmentVariableCarrier.cs
 [ci]: https://github.com/open-telemetry/opentelemetry-cpp/blob/main/api/include/opentelemetry/context/propagation/environment_carrier.h
