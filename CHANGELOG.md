@@ -13,6 +13,9 @@ release.
 
 - Add Development span `Type` field to the traces data model.
   ([#5433](https://github.com/open-telemetry/opentelemetry-specification/pull/5433))
+- Add Development `zc` sub-key to the OpenTelemetry TraceState to mark spans
+  with an adjusted count of zero.
+  ([#TBD](https://github.com/open-telemetry/opentelemetry-specification/pull/TBD))
 
 ### Metrics
 
