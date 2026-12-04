@@ -38,6 +38,11 @@ release.
 - Stabilize the OpenTelemetry Exponential Histogram to Prometheus Native Histogram
   with standard (exponential) schema transformation.
   ([#5272](https://github.com/open-telemetry/opentelemetry-specification/pull/5272))
+- Clarify that OpenTelemetry Histogram to Prometheus Native Histogram with
+  Custom Buckets (NHCB) conversion writes `ExplicitBounds` to `CustomValues`
+  only when `NoRecordedValue` is `false` and leaves `CustomValues` empty when
+  `NoRecordedValue` is `true`.
+  ([#5488](https://github.com/open-telemetry/opentelemetry-specification/pull/5488))
 
 ### SDK Configuration
 
