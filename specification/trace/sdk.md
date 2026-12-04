@@ -796,7 +796,7 @@ An example of creating a composite sampler configuration:
 rootSampler = ComposableRuleBased([
   (isHealthCheck, ComposableAlwaysOff),
   (isCheckout, ComposableAlwaysOn),
-  (isAnything, ComposableTraceIDRatio(0.1))
+  (isAnything, ComposableProbability(0.1))
 ])
 
 // Create a parent-based sampler for child spans
