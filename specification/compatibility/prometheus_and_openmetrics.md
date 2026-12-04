@@ -33,6 +33,7 @@ aliases:
   * [Resource Attributes](#resource-attributes)
     + [Scraping metrics (pull)](#scraping-metrics-pull)
     + [Remote Write metrics (push)](#remote-write-metrics-push)
+    + [Entity-Aware Prometheus-to-OTLP Translation](#entity-aware-prometheus-to-otlp-translation)
 - [OTLP Metric points to Prometheus](#otlp-metric-points-to-prometheus)
   * [Metric Metadata](#metric-metadata-1)
   * [Instrumentation Scope](#instrumentation-scope-1)
@@ -46,6 +47,8 @@ aliases:
   * [Metric Attributes](#metric-attributes)
   * [Exemplar Conversion](#exemplar-conversion)
   * [Resource Attributes](#resource-attributes-1)
+    + [Single-Resource Pull Exporters](#single-resource-pull-exporters)
+    + [Multi-Resource Translators](#multi-resource-translators)
 
 <!-- END doctoc -->
 
@@ -394,61 +397,111 @@ metric samples are not turned into data points.
 **Status**: [Development](../document-status.md)
 
 In Prometheus metrics, the `job` and `instance` labels are used as join keys
-between metrics and the `target` info metric. Therefore a new resource MUST be
-created for each `job` and `instance` pair encountered in the metrics labels,
-except for the `target` info metric which defines correlated resource labels.
+between metrics and the `target` info metric. Therefore, a new Resource MUST be
+created for each `job` and `instance` pair encountered in the metric labels,
+except for the `target` info metric, which supplies correlated Resource
+attributes.
 
-The `service.name` and `service.instance.id` resource
-attributes are needed to ensure Prometheus exporters can disambiguate metrics
-using [`job` and `instance` labels](https://prometheus.io/docs/concepts/jobs_instances/)
-as [described below](#resource-attributes-1), therefore this specification
-aims to ensure that `service.name` and `service.instance.id` are defined
-whenever `job` and `instance` are available.
+To preserve scrape coordinates separately from OpenTelemetry service identity
+and allow disabling default `service.name` and `service.instance.id` derivation
+while keeping OTLP-to-Prometheus disambiguation possible as
+[described below](#resource-attributes-1), translators MUST store normalized
+non-empty `job` and `instance` labels as the `prometheus.job` and
+`prometheus.instance` Resource attributes (working names pending registration
+in OpenTelemetry Semantic Conventions) whenever both `job` and `instance` are
+non-empty strings. These attributes MUST be stored once on the Resource and
+MUST NOT be added as data point attributes. If either `job` or `instance` is
+empty, translators MUST NOT emit a partial `prometheus.job` or
+`prometheus.instance` attribute.
+
+Ordinary metric labels named `service.name`, `service.namespace`,
+`service.instance.id`, `prometheus.job`, or `prometheus.instance` remain data
+point attributes and MUST NOT populate Resource attributes.
 
 In addition to the attributes described below, the
 [`target`](https://github.com/prometheus/OpenMetrics/blob/v1.0.0/specification/OpenMetrics.md#supporting-target-metadata-in-both-push-based-and-pull-based-systems)
- info metric is used to supply additional resource attributes. If present,
-the `target` info metric MUST be dropped from the batch of metrics, and all labels
-except `job`, `instance` and `__name__` from the `target` info metric MUST be
-converted to resource attributes attached to all other metrics which share the
-same `job` and `instance` as the `target` info metric and are part of the same
-scrape, or of the same request when receiving metrics over Remote Write. Such
-resource attributes MAY be added to metrics from future requests that share the
-same `job` and `instance` as the `target` info metric.
+info metric supplies Resource attributes. If present, the `target` info metric
+MUST be dropped from the batch of metrics, and its labels MUST be processed for
+each `(job, instance)` pair within the same scrape or Remote Write request in
+the following order:
 
-Labels from the `target` info metric take precedence over all derived resource
-attributes below.
+1. **Validate active `target` info series:** A `target` info series (the
+   OpenMetrics `target` Info metric family or a scalar series named exactly
+   `target_info`) is valid when its type is Info, Gauge, unknown, or unset, and
+   its selected sample is non-stale with value `1`. Invalid `target_info`
+   series (such as Histogram or Counter types, or a non-stale value other than
+   `1`) MUST NOT contribute Resource attributes and SHOULD be reported as a
+   warning per [error handling guidelines](../error-handling.md); valid sibling
+   `target_info` series still apply. Distinct metric names such as
+   `target_info_total` remain ordinary metrics.
+2. **Apply reversible decoding without underscore guessing:** By default, label
+   keys and values of the `target` info metric MUST NOT be altered. In
+   particular, bare underscore labels `service_name`, `service_namespace`, and
+   `service_instance_id` MUST NOT be reinterpreted as `service.name`,
+   `service.namespace`, or `service.instance.id`; they remain ordinary Resource
+   attributes under their literal keys. When a scrape negotiates a reversible
+   [Prometheus escaping scheme](https://prometheus.io/docs/instrumenting/escaping_schemes/)
+   (`dots` or `values`), or when a Remote Write receiver is explicitly
+   configured with one (defaulting to exact matching with no decoding on push),
+   translators MUST decode `target` info keys corresponding to `service.name`,
+   `service.namespace`, `service.instance.id`, `prometheus.job`, and
+   `prometheus.instance` (for example decoding `service_dot_name` or
+   `U__service_2e_name` to `service.name`, and `prometheus_dot_job` or
+   `U__prometheus_2e_job` to `prometheus.job`, while leaving literal
+   `service__name` and `service_name` distinct). If multiple labels on a single
+   `target` info series decode to the same key, equal values collapse and
+   conflicting values MUST omit that attribute and SHOULD report a warning.
+3. **Exclude identity and provenance labels:** Translators MUST exclude `job`,
+   `instance`, `__name__`, `prometheus.job`, and `prometheus.instance` (after
+   step 2) when converting `target` info labels to Resource attributes, so
+   `target` info metadata cannot overwrite the normalized scrape coordinates.
+4. **Merge active contributors by agreement:** Associate valid, active `target`
+   info series with ordinary metrics by exact `(job, instance)` pair equality.
+   When multiple active `target` info series share the same `(job, instance)`
+   pair within a scrape or Remote Write request (or among cached contributors
+   when a Remote Write request contains no `target` info), translators MUST
+   retain an attribute only when all active contributors agree on presence and
+   value; conflicting attributes MUST be omitted and SHOULD be reported per
+   [error handling guidelines](../error-handling.md).
+5. **Determine declared service attributes:** Only non-empty string values for
+   `service.name`, `service.namespace`, or `service.instance.id` surviving
+   step 4 count as present; empty values are treated as absent.
 
-By default, label keys and values of the `target` info metric MUST NOT be
-altered (such as replacing `_` with `.` characters in keys).
+Accepted labels from the `target` info metric take precedence over all derived
+Resource attributes below.
 
 #### Scraping metrics (pull)
 
 **Status**: [Development](../document-status.md)
 
-When scraping a Prometheus endpoint, resource attributes MUST be added to the
+When scraping a Prometheus endpoint, Resource attributes MUST be added to the
 scraped metrics to distinguish them from metrics from other Prometheus
 endpoints.
 
 The `job` and `instance` labels are attached by Prometheus to each scraped
-metric as described in [Jobs and instances](https://prometheus.io/docs/concepts/jobs_instances/).
+metric as described in
+[Jobs and instances](https://prometheus.io/docs/concepts/jobs_instances/).
 If the `job` or `instance` label of a metric is missing or empty, for example
-due to `metric_relabel_configs`, the missing label MUST be set to the corresponding label of
-the scrape target, after
+due to `metric_relabel_configs`, the missing label MUST be set to the
+corresponding label of the scrape target, after
 [relabeling](https://prometheus.io/docs/prometheus/latest/configuration/configuration/#relabel_config).
 If either label is still missing or empty, the scrape MUST fail.
 
-For each `job` and `instance` pair, if the `target` info metric with that `job`
-and `instance` has a `service.name` label, the `service.name` attribute of the
-resource created for that pair MUST be set to that label's value. Otherwise, it
-MUST be set to the value of the `job` label.
+For each `(job, instance)` pair, translators MUST set `prometheus.job` to `job`
+and `prometheus.instance` to `instance`.
 
-For each `job` and `instance` pair, if the `target` info metric with that `job`
-and `instance` has a `service.instance.id` label, the `service.instance.id`
-attribute of the resource created for that pair MUST be set to that label's
-value. Otherwise, it MUST be set to the value of the `instance` label.
+For each `(job, instance)` pair, if any of `service.name`, `service.namespace`,
+or `service.instance.id` is present on the accepted `target` info attributes
+(step 5 above), translators MUST preserve those attributes and MUST NOT derive
+missing `service.*` attributes from `job` or `instance`. Otherwise (none of
+those three attributes is present), translators MAY — and by default SHOULD for
+backwards compatibility — set `service.name` to the value of `job` and
+`service.instance.id` to the value of `instance`. Implementations that perform
+this default derivation MUST provide a configuration option to disable it,
+leaving `service.name` and `service.instance.id` unset when absent on `target`
+info.
 
-The following attributes SHOULD be associated with scraped metrics as resource
+The following attributes SHOULD be associated with scraped metrics as Resource
 attributes, and MUST NOT be added as metric attributes:
 
 | OTLP Resource Attribute | Description |
@@ -458,7 +511,7 @@ attributes, and MUST NOT be added as metric attributes:
 | `url.scheme` | `http` or `https` from the `__scheme__` label of the scrape target after relabeling |
 
 Further attributes (such as from K8s service discovery metadata labels) MAY be
-added to the resource attributes.
+added to the Resource attributes.
 
 #### Remote Write metrics (push)
 
@@ -466,25 +519,72 @@ added to the resource attributes.
 
 When receiving metrics over Prometheus Remote Write, a missing `job` or
 `instance` label MUST be treated as the empty string. Metrics MUST be grouped
-into one resource per distinct `job` and `instance` pair, including pairs
-where one or both values are the empty string.
+into one Resource per distinct `(job, instance)` pair, including pairs where
+one or both values are the empty string. When both `job` and `instance` are
+non-empty strings, translators MUST set `prometheus.job` to `job` and
+`prometheus.instance` to `instance`. When either `job` or `instance` is empty,
+translators MUST NOT set `prometheus.job` or `prometheus.instance`.
 
 A `target` info metric can arrive in a different request than the metrics it
-describes. Receivers MAY therefore also apply the resource attributes from a
+describes. Receivers MAY therefore apply accepted Resource attributes from a
 `target` info metric received in an earlier request to metrics with the same
-`job` and `instance` in later requests, for example by caching them. Resource
-attributes from a `target` info metric in the current request MUST take
-precedence over attributes from an earlier request.
-For each `job` and `instance` pair, if the `target` info metric with that `job`
-and `instance` has a `service.name` label, the `service.name` attribute of the
-resource created for that pair MUST be set to that label's value. Otherwise, if
-`job` is not the empty string, it MUST be set to the value of the `job` label.
+`(job, instance)` pair in later requests (for example by caching them), and a
+request containing only `target` info MAY update that cached state. When
+caching across requests:
 
-For each `job` and `instance` pair, if the `target` info metric with that `job`
-and `instance` has a `service.instance.id` label, the `service.instance.id`
-attribute of the resource created for that pair MUST be set to that label's
-value. Otherwise, if `instance` is not the empty string, it MUST be set to the
-value of the `instance` label.
+- Active `target` info attributes in the current request MUST take precedence
+  over cached attributes from earlier requests.
+- A newer [stale](https://github.com/prometheus/prometheus/blob/main/model/value/value.go)
+  sample for a `target` info label set MUST retire that cached contributor.
+- Older timestamps MUST NOT resurrect retired or superseded state.
+- If a cached entry is evicted or reset, receivers MUST NOT serve a partial
+  attribute subset for that `(job, instance)` pair.
+
+For each `(job, instance)` pair, if any of `service.name`, `service.namespace`,
+or `service.instance.id` is present on the accepted `target` info attributes
+(step 5 above), translators MUST preserve those attributes and MUST NOT derive
+missing `service.*` attributes from `job` or `instance`. Otherwise (none of
+those three attributes is present), translators MAY — and by default SHOULD for
+backwards compatibility — set `service.name` to `job` if `job` is not the empty
+string, and `service.instance.id` to `instance` if `instance` is not the empty
+string. Implementations that perform this default derivation MUST provide a
+configuration option to disable it, leaving `service.name` and
+`service.instance.id` unset when absent on `target` info.
+
+#### Entity-Aware Prometheus-to-OTLP Translation
+
+**Status**: [Development](../document-status.md)
+
+Under the [Resource Data Model](../resource/data-model.md#identity) and
+[Entity Data Model](../entities/data-model.md), Resource attributes not
+associated with any entity remain identifying, including `prometheus.job` and
+`prometheus.instance` on entity-less Resources and uninterpreted `service_*`
+attributes.
+
+When a translator emits `EntityRef` entries:
+
+- When a target reliably declares application service attributes
+  (`service.name`, `service.instance.id`, `service.namespace`), translators
+  SHOULD emit the applicable
+  [service entities](https://opentelemetry.io/docs/specs/semconv/registry/entities/service/)
+  (`service` with `id_keys: [service.name]`, `service.instance` with
+  `id_keys: [service.instance.id]`, and `service.namespace` with
+  `id_keys: [service.namespace]`) and reference `prometheus.job` and
+  `prometheus.instance` via `description_keys` of only the single most specific
+  applicable entity (per
+  [Placement of Shared Descriptive Attributes](../entities/data-model.md#placement-of-shared-descriptive-attributes)),
+  never duplicating them across multiple entities.
+- When no service attributes are declared and default `service.*` derivation is
+  disabled, a translator MAY emit a scrape-target entity (working name
+  `prometheus.scrape_target`, pending registration in OpenTelemetry Semantic
+  Conventions) with `prometheus.job` and `prometheus.instance` in `id_keys`.
+- Default-derived `service.name` and `service.instance.id` values MUST NOT
+  cause `EntityRef` emission.
+- When source-authored `EntityRef` entries are relayed from Prometheus
+  exposition (via a future relay mechanism), translators MUST preserve them
+  verbatim, MUST NOT add a synthetic scrape-target entity beside a relayed or
+  known application entity, and MUST NOT silently repair or discard invalid
+  `EntityRef` entries.
 
 ## OTLP Metric points to Prometheus
 
@@ -831,43 +931,155 @@ supports them, as follows:
 
 **Status**: [Development](../document-status.md)
 
-In Prometheus exporters, an OpenTelemetry Resource SHOULD be converted to
-a [`target` info metric](https://github.com/prometheus/OpenMetrics/blob/v1.0.0/specification/OpenMetrics.md#supporting-target-metadata-in-both-push-based-and-pull-based-systems)
-if the resource is not [empty](../resource/sdk.md#the-empty-resource).
-The Resource attributes MAY be copied to labels of exported metric families
-if required by the exporter configuration, or MUST be dropped. The `target`
-info metric MUST be an info-typed
-metric whose labels MUST include the resource attributes, and MUST NOT include
-any other labels.
+In Prometheus exporters and OTLP-to-Prometheus translators, all OpenTelemetry
+Resource attributes SHOULD be converted to a
+[`target` info metric](https://github.com/prometheus/OpenMetrics/blob/v1.0.0/specification/OpenMetrics.md#supporting-target-metadata-in-both-push-based-and-pull-based-systems)
+if the Resource is not [empty](../resource/sdk.md#the-empty-resource), or MUST
+be dropped. Resource attributes MAY be copied to labels of exported metric
+families if required by configuration, or MUST be dropped by default.
 
-In the Collector's Prometheus exporters, it is
-possible for metrics from multiple targets to be sent together, so targets must
-be disambiguated from one another. However, the Prometheus exposition format
-and [remote-write](https://github.com/Prometheus/Prometheus/blob/main/prompb/remote.proto)
-formats do not include a notion of resource, and expect metric labels to
-distinguish scraped targets. By convention, [`job` and `instance`](https://prometheus.io/docs/concepts/jobs_instances/)
-labels distinguish targets and are expected to be present on metrics exposed on
-a Prometheus pull exporter (a ["federated"](https://prometheus.io/docs/prometheus/latest/federation/)
-Prometheus endpoint) or pushed via Prometheus remote-write. In OpenTelemetry
-semantic conventions, the `service.name`, `service.namespace`, and
-`service.instance.id` triplet is
-[required to be unique](https://github.com/open-telemetry/semantic-conventions/blob/main/docs/resource/README.md#service),
-which makes them good candidates to use to construct `job` and `instance`. In
-the collector Prometheus exporters, the `service.name` and `service.namespace`
-attributes MUST be combined as `<service.namespace>/<service.name>`, or
-`<service.name>` if namespace is empty, to form the `job` metric label.  The
-`service.instance.id` attribute, if present, MUST be converted to the
-`instance` label; otherwise, `instance` should be added with an empty value.
+If info-typed metric families are not yet supported by the Prometheus client
+library or protocol, a gauge-typed metric family named `target_info` with a
+constant value of `1` MUST be used instead.
 
-All resource attributes SHOULD be converted to a
-[target](https://github.com/prometheus/OpenMetrics/blob/v1.0.0/specification/OpenMetrics.md#supporting-target-metadata-in-both-push-based-and-pull-based-systems)
-info metric, or MUST be dropped. The `target` metric is an info-typed metric
-whose labels MUST include the resource attributes, and MUST NOT include any
-other labels except `job` and `instance`.  There MUST be at most one
-`target` info metric exported for each unique combination of `job` and `instance`.
+To convert OTLP Resource attributes to Prometheus labels on `target` info,
+string attribute values are converted directly to labels, and non-string
+attribute values MUST be converted to string values following
+[AnyValue representation for non-OTLP protocols](../common/README.md#anyvalue-representation-for-non-otlp-protocols).
+Label-name conversion and non-reserved key collisions on `target` info follow
+[`Metric Attributes`](#metric-attributes) (concatenating colliding values with
+`;` in lexicographical order of original keys), except for reserved join labels
+as specified below.
 
-If info-typed metric families are not yet supported by the language Prometheus client library, a gauge-typed metric family named `target_info` with a constant value of 1 MUST be used instead.
+#### Single-Resource Pull Exporters
 
-To convert OTLP resource attributes to Prometheus labels, string Attribute values are converted directly to labels, and non-string Attribute values MUST be converted to string attributes following the [attribute specification](../common/README.md#attribute).
+**Status**: [Development](../document-status.md)
+
+In single-resource Prometheus pull exporters (such as an OpenTelemetry SDK
+Prometheus exporter), there MUST be at most one `target` info metric exposed.
+Its labels MUST include the converted Resource attributes and MUST NOT include
+any other labels (no `job` or `instance` labels are synthesized by the
+exporter).
+
+#### Multi-Resource Translators
+
+**Status**: [Development](../document-status.md)
+
+In multi-resource translators — including aggregated pull exporters (such as
+the OpenTelemetry Collector's Prometheus exporter exposing a
+["federated"](https://prometheus.io/docs/prometheus/latest/federation/)
+endpoint),
+[Prometheus Remote Write](https://prometheus.io/docs/specs/prw/remote_write_spec_2_0/)
+exporters, and Prometheus OTLP ingestion endpoints — metrics from multiple
+Resources are emitted together and require disambiguation. Because classic
+Prometheus exposition and Remote Write formats have no native Resource
+dimension, [`job` and `instance`](https://prometheus.io/docs/concepts/jobs_instances/)
+labels distinguish targets and serve as the join key between ordinary metrics
+and `target` info.
+
+Multi-resource translators MUST select `job` and `instance` for each Resource
+in the following order:
+
+1. **Valid `EntityRef` entries present:** Synthesize `job` and `instance` from
+   complete Resource identity — the structured set of entity identities (each
+   entity's `type` and typed identifying attributes) together with all Resource
+   attributes not associated with any entity, excluding attributes referenced
+   solely through `description_keys`. Synthesize `instance` as a versioned
+   deterministic `UUIDv5` over complete Resource identity. Translators MUST NOT
+   fall back to verbatim `prometheus.job` and `prometheus.instance`.
+   <!-- TODO: standardize the UUIDv5 namespace, canonical complete-Resource
+   serialization, Entity Schema URL normalization/handling, contextual-identity
+   field handling, and job synthesis rule. -->
+2. **Invalid or malformed `EntityRef` entries present:** Apply entity
+   validation error handling per
+   [error handling guidelines](../error-handling.md). Translators MUST NOT
+   reinterpret invalid `EntityRef` entries as entity-less or activate the
+   `prometheus.job` and `prometheus.instance` fallback.
+3. **Entity-less Resource with any valid `service.name`, `service.namespace`,
+   or `service.instance.id`:** In OpenTelemetry Semantic Conventions, the
+   `service.name`, `service.namespace`, and `service.instance.id` triplet is
+   [required to be unique](https://github.com/open-telemetry/semantic-conventions/blob/main/docs/resource/README.md#service).
+   When at least one of these three attributes is present as a non-empty
+   string:
+   - If `service.name` is a non-empty string, `job` MUST be set to
+     `<service.namespace>/<service.name>` when `service.namespace` is a
+     non-empty string, or `<service.name>` otherwise. If `service.name` is
+     absent or empty (including when only `service.namespace` is set), `job`
+     SHOULD be set to the empty string.
+   - If `service.instance.id` is a non-empty string, `instance` MUST be set to
+     `service.instance.id`; otherwise `instance` SHOULD be set to the empty
+     string.
+   - Translators MUST NOT fill a missing `job` or `instance` from
+     `prometheus.job` or `prometheus.instance`.
+   - Any `prometheus.job` and `prometheus.instance` Resource attributes remain
+     ordinary `target` info labels.
+   - Non-string values for `service.name`, `service.namespace`, or
+     `service.instance.id` MUST NOT be treated as valid declarations for
+     `job`/`instance` selection; translators MUST retain them as stringified
+     ordinary `target` info labels and SHOULD report a warning.
+4. **Entity-less Resource with no valid `service.*` declaration and both
+   `prometheus.job` and `prometheus.instance` present as non-empty strings:**
+   Translators MUST use `prometheus.job` verbatim as `job` and
+   `prometheus.instance` verbatim as `instance` on every produced Prometheus
+   metric and on `target` info. The consumed `prometheus.job` and
+   `prometheus.instance` attributes MUST NOT also be emitted as additional
+   metadata labels on `target` info.
+5. **Entity-less Resource with no valid `service.*` declaration and absent,
+   incomplete, empty, or non-string `prometheus.job`/`prometheus.instance`:**
+   Translators SHOULD set `job` and `instance` to the empty string, retain any
+   unusable `prometheus.job` or `prometheus.instance` attributes as stringified
+   ordinary `target` info labels, and SHOULD report a warning when a partial or
+   non-string pair was supplied.
+
+Data point attributes named `prometheus.job` or `prometheus.instance` MUST be
+translated as ordinary metric labels and MUST NOT participate in Resource
+fallback. Explicitly promoted `prometheus.job` or `prometheus.instance`
+Resource attributes are emitted under their translated label names without
+altering `job` and `instance` selection.
+
+The selected `job` and `instance` labels MUST be added to every Prometheus
+metric produced from the Resource, including the `target` info metric. The
+`target` info metric labels MUST include the converted Resource attributes
+(excluding `prometheus.job` and `prometheus.instance` when consumed by rule 4)
+and MUST NOT include any other labels except `job` and `instance`. If no
+metadata labels other than `job` and `instance` would remain on `target` info
+(for example, an undeclared target carrying only `prometheus.job` and
+`prometheus.instance`), translators MAY omit the `target` info metric.
+
+The selected `job` and `instance` join labels MUST match identically between
+ordinary metrics and `target` info and MUST take precedence over any colliding
+data point attribute (on ordinary metrics) or Resource attribute (on `target`
+info) that translates to `job` or `instance`. Colliding raw attributes MUST NOT
+be concatenated with `;` into the `job` or `instance` join labels; colliding
+raw Resource attributes MUST be omitted from `target` info and SHOULD be
+reported as a warning.
+
+There MUST be at most one `target` info metric exported for each unique
+combination of `job` and `instance`. When multiple fallback Resources under
+rule 4 share the same `(job, instance)` pair, translators MUST retain other
+Resource attributes on `target` info only when all contributing Resources agree
+on presence and value, omitting conflicting attributes with a warning.
+
+> [!NOTE]
+> _Non-normative compatibility and rollout guidance:_
+>
+> - **Underscore-escaped collision window:** When default `service.*`
+>   derivation is enabled on a receiver alongside underscore-escaped output and
+>   retention of all Resource attributes on `target` info, derived
+>   `service.name` / `service.instance.id` and uninterpreted `service_name` /
+>   `service_instance_id` labels both translate to `service_name` /
+>   `service_instance_id` and concatenate with `;` per `Metric Attributes`. This
+>   collision disappears once default derivation is disabled or UTF-8 /
+>   reversible escaping is enabled.
+> - **Partial service declarations:** A scraped target exposing `service.name`
+>   without `service.instance.id` (or `service.namespace` alone) leaves
+>   `instance` (and/or `job`) empty rather than mixing in scrape coordinates, so
+>   multi-replica targets need `service.instance.id` or `EntityRef` entries to
+>   avoid series collisions.
+> - **Rollout order:** Deploy consumer support for the `prometheus.job` and
+>   `prometheus.instance` fallback before enabling producer emission, and
+>   disable default `service.*` derivation only after downstream consumers
+>   support the fallback. Separately, deploy entity-aware consumers before
+>   enabling producer `EntityRef` emission.
 
 [metricMetadata]: https://github.com/open-telemetry/opentelemetry-proto/blob/c451441d7b73f702d1647574c730daf7786f188c/opentelemetry/proto/metrics/v1/metrics.proto#L199

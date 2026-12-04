@@ -38,6 +38,13 @@ release.
 - Stabilize the OpenTelemetry Exponential Histogram to Prometheus Native Histogram
   with standard (exponential) schema transformation.
   ([#5272](https://github.com/open-telemetry/opentelemetry-specification/pull/5272))
+- Preserve Prometheus scrape `job` and `instance` coordinates as
+  `prometheus.job` and `prometheus.instance` Resource attributes, allow
+  disabling default `service.name`/`service.instance.id` derivation, define
+  `service.*`-first OTLP-to-Prometheus translation with `prometheus.job` /
+  `prometheus.instance` fallback (without bare underscore recognition), and
+  specify complete-Resource `UUIDv5` synthesis for entity-bearing Resources.
+  ([#5499](https://github.com/open-telemetry/opentelemetry-specification/pull/5499))
 
 ### SDK Configuration
 
