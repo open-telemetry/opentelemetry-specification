@@ -16,6 +16,11 @@ release.
 
 ### Metrics
 
+- Recommend discarding non-finite input measurements from explicit and
+  exponential histogram aggregations before changing aggregation or exemplar
+  state.
+  ([#5487](https://github.com/open-telemetry/opentelemetry-specification/pull/5487))
+
 ### Logs
 
 ### Baggage
