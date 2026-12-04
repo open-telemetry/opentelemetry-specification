@@ -406,27 +406,28 @@ aims to ensure that `service.name` and `service.instance.id` are defined
 whenever `job` and `instance` are available, unless derivation is disabled as
 described below.
 
-Translators SHOULD provide a configuration option, referred to below as pair
-storage, to store the `job` and `instance` labels of each Resource as the
-`prometheus.job` and `prometheus.instance` Resource attributes. Pair storage
-MUST be disabled by default. `prometheus.job` and `prometheus.instance` are
-working names pending registration in OpenTelemetry Semantic Conventions.
+Translators SHOULD provide a configuration option, referred to below as scrape
+target pair storage, to store the `job` and `instance` labels of each Resource
+as the `prometheus.job` and `prometheus.instance` Resource attributes. Scrape
+target pair storage MUST be disabled by default. `prometheus.job` and
+`prometheus.instance` are working names pending registration in OpenTelemetry
+Semantic Conventions.
 
-When pair storage is enabled and both `job` and `instance` are non-empty,
-translators MUST store both attributes once on the Resource and MUST NOT add
-them as data point attributes. The stored values are the final `job` and
-`instance` labels, as defined for [scraping](#scraping-metrics-pull) and
-[Remote Write](#remote-write-metrics-push) below. If either label is empty,
-translators MUST NOT store either attribute.
+When scrape target pair storage is enabled, translators MUST store a non-empty
+`job` label as the `prometheus.job` attribute and a non-empty `instance` label
+as the `prometheus.instance` attribute, once on the Resource, and MUST NOT add
+them as data point attributes. The attribute values are the final `job` and
+`instance` label values, as defined for [scraping](#scraping-metrics-pull) and
+[Remote Write](#remote-write-metrics-push) below. An empty label is not stored,
+so a Remote Write Resource with an empty `instance` label gets only
+`prometheus.job`.
 
-Translators that support pair storage MUST provide a configuration option to
-disable deriving `service.name` and `service.instance.id` from `job` and
-`instance` as described below, which then leaves missing `service.*`
-attributes unset. The option MUST be disabled by default. The option applies
-only to Resources that have a stored pair. Where the pair is not stored, such
-as a Remote Write pair with one empty label, translators MUST still derive from
-the non-empty label. Enabling the option while pair storage is disabled MUST be
-rejected as invalid configuration.
+Translators that support scrape target pair storage MUST provide a
+configuration option to disable deriving `service.name` and
+`service.instance.id` from `job` and `instance` as described below, which then
+leaves missing `service.*` attributes unset. The option MUST be disabled by
+default. Enabling the option while scrape target pair storage is disabled MUST
+be rejected as invalid configuration.
 
 In addition to the attributes described below, the
 [`target`](https://github.com/prometheus/OpenMetrics/blob/v1.0.0/specification/OpenMetrics.md#supporting-target-metadata-in-both-push-based-and-pull-based-systems)
@@ -467,26 +468,26 @@ attributes below.
 By default, label keys and values of the `target` info metric MUST NOT be
 altered (such as replacing `_` with `.` characters in keys).
 
-When pair storage is enabled, translators MUST decode the `target` info keys
-that encode `service.name`, `service.namespace`, `service.instance.id`,
-`prometheus.job`, and `prometheus.instance` if the scrape negotiated a
-reversible
+When scrape target pair storage is enabled, translators MUST decode the
+`target` info keys that encode `service.name`, `service.namespace`,
+`service.instance.id`, `prometheus.job`, and `prometheus.instance` if the
+scrape negotiated a reversible
 [Prometheus escaping scheme](https://prometheus.io/docs/instrumenting/escaping_schemes/)
 (`dots` or `values`), or if the Remote Write receiver is configured with one.
 For example, `service_dot_name` (`dots`) and `U__service_2e_name` (`values`)
 both decode to `service.name`. Other keys, such as `service_name` and
 `service__name`, stay unchanged. Configuring an escaping scheme on a Remote
-Write receiver while pair storage is disabled MUST be rejected as invalid
-configuration.
+Write receiver while scrape target pair storage is disabled MUST be rejected
+as invalid configuration.
 
 If several labels on one `target` info series decode to the same key, equal
 values collapse into one attribute. If the values differ, translators MUST
 omit the attribute and SHOULD report a warning.
 
-When pair storage is enabled, translators MUST also exclude `prometheus.job`
-and `prometheus.instance` (after decoding) when converting `target` info labels
-to Resource attributes, so `target` info metadata cannot overwrite the stored
-scrape coordinates.
+When scrape target pair storage is enabled, translators MUST also exclude
+`prometheus.job` and `prometheus.instance` (after decoding) when converting
+`target` info labels to Resource attributes, so `target` info metadata cannot
+overwrite the stored scrape coordinates.
 
 When a translator emits `EntityRef` entries:
 
@@ -496,8 +497,8 @@ When a translator emits `EntityRef` entries:
   `service` with `id_keys: [service.name]`, `service.instance` with
   `id_keys: [service.instance.id]`, and `service.namespace` with
   `id_keys: [service.namespace]`.
-- When `prometheus.job` and `prometheus.instance` are stored, translators
-  SHOULD reference them through the `description_keys` of the most specific of
+- When `prometheus.job` or `prometheus.instance` is stored, translators
+  SHOULD reference it through the `description_keys` of the most specific of
   these entities only, per
   [Placement of Shared Descriptive Attributes](../entities/data-model.md#placement-of-shared-descriptive-attributes).
 - Default-derived `service.name` and `service.instance.id` values MUST NOT
@@ -973,18 +974,18 @@ of these attributes is a non-empty string, translators MUST NOT fill a missing
 `job` or `instance` from `prometheus.job` or `prometheus.instance`.
 
 If none of `service.name`, `service.namespace`, and `service.instance.id` is a
-non-empty string, and both `prometheus.job` and `prometheus.instance` are
-present as non-empty strings, translators MUST use `prometheus.job` verbatim as
-`job` and `prometheus.instance` verbatim as `instance` on every produced
-Prometheus metric and on `target` info. The consumed `prometheus.job` and
-`prometheus.instance` attributes MUST NOT also be emitted as additional
-metadata labels on `target` info. If no metadata labels other than `job` and
-`instance` would remain on `target` info (for example, an undeclared target
-carrying only `prometheus.job` and `prometheus.instance`), translators MAY omit
-the `target` info metric. If none of these `service.*` attributes is a
-non-empty string and the Resource supplies only one of `prometheus.job` and
-`prometheus.instance`, or a non-string value for either, translators SHOULD
-report a warning.
+non-empty string, translators MUST instead use a `prometheus.job` that is a
+non-empty string verbatim as `job`, and a `prometheus.instance` that is a
+non-empty string verbatim as `instance`, on every produced Prometheus metric and
+on `target` info. If only one of them is such a string, the other label is
+empty. The consumed `prometheus.job` and `prometheus.instance` attributes MUST
+NOT also be emitted as additional metadata labels on `target` info. If no
+metadata labels other than `job` and `instance` would remain on `target` info
+(for example, an undeclared target carrying only `prometheus.job` and
+`prometheus.instance`), translators MAY omit the `target` info metric. If none
+of these `service.*` attributes is a non-empty string and the Resource has a
+non-string `prometheus.job` or `prometheus.instance`, translators SHOULD report
+a warning.
 
 Translators SHOULD report invalid `EntityRef` entries, such as an entry with an
 empty type, no `id_keys`, or a referenced key that is missing from the
@@ -1002,10 +1003,10 @@ other labels except `job` and `instance`.  There MUST be at most one
 
 On `target` info, Resource attributes that collide with a non-empty `job` or
 `instance` label MUST be omitted and SHOULD be reported as a warning. When
-multiple Resources that use `prometheus.job` and `prometheus.instance` as `job`
-and `instance` share the same pair, translators MUST retain other Resource
-attributes on `target` info only when all contributing Resources agree on
-presence and value, omitting conflicting attributes with a warning.
+multiple Resources that take `job` and `instance` from `prometheus.job` and
+`prometheus.instance` share the same pair, translators MUST retain other
+Resource attributes on `target` info only when all contributing Resources agree
+on presence and value, omitting conflicting attributes with a warning.
 
 If info-typed metric families are not yet supported by the language Prometheus client library or protocol, a gauge-typed metric family named `target_info` with a constant value of 1 MUST be used instead.
 
