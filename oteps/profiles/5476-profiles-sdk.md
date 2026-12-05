@@ -162,6 +162,7 @@ If this OTEP is approved, specification integration would update four areas, all
 4. Which `pprof` label keys should represent trace and span IDs (`otel.trace_id`/`otel.span_id` vs. `trace_id`/`span_id`), and how should both in-process Go SDKs and out-of-process `opentelemetry-ebpf-profiler` convert those labels into `Sample.Link`?
 5. What schema shape should [opentelemetry-configuration](https://github.com/open-telemetry/opentelemetry-configuration) adopt for profile providers, readers, runtime producers, and exporters?
 6. How should profiles that emit identical `sample_type` values (such as Go `mutex` and `block` profiles) be distinguished on the wire (under discussion in [#5409](https://github.com/open-telemetry/opentelemetry-specification/pull/5409#discussion_r4534499496))?
+7. How should `Profile` convey delta versus cumulative temporality on the wire, given that `Profile` has no temporality field and timestamp fields are informational? Until the wire format defines temporality, Go defers `WithoutDeltaProfiles()` so backends do not silently overcount cumulative `alloc_space`/`alloc_objects` profiles.
 
 ## Prototypes
 
