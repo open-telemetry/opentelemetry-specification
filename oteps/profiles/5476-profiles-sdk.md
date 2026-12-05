@@ -6,7 +6,7 @@ Define an initial Alpha Profiles SDK specification covering lifecycle guarantees
 
 ## Motivation
 
-Out-of-process profilers such as the [OpenTelemetry eBPF Profiler](https://github.com/open-telemetry/opentelemetry-ebpf-profiler) collect low-overhead CPU profiles across hosts without code changes, but cannot cheaply capture runtime-internal profiles such as live heap retention, allocation rates, goroutine stacks, lock contention, or managed runtime events, and cannot run in restricted environments without eBPF privileges.
+Out-of-process profilers such as the [OpenTelemetry eBPF Profiler](https://github.com/open-telemetry/opentelemetry-ebpf-profiler) collect low-overhead profiles across hosts without code changes, but cannot run in restricted environments without eBPF privileges and do not yet cover every runtime-internal profile kind across managed runtimes (such as goroutine stacks or language-specific runtime events).
 
 The [OpenTelemetry Profiles specification](../../specification/profiles/README.md) currently defines the Alpha wire [data format](../../specification/profiles/data-format.md), [mapping attributes](../../specification/profiles/mappings.md), and [`pprof` compatibility](../../specification/profiles/pprof.md), with open pull requests for well-known `sample_type`/`period_type` values ([#5409](https://github.com/open-telemetry/opentelemetry-specification/pull/5409)) and Process Context Sharing ([#5370](https://github.com/open-telemetry/opentelemetry-specification/pull/5370)). However, there is no Profiles SDK specification yet.
 
