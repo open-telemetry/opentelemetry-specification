@@ -54,7 +54,7 @@ Regardless of language idioms, conforming Profiles SDKs would provide six behavi
 4. **Concurrency between collection and producer shutdown.**
    - `ProfileProducer.Produce` MUST be safe for concurrent invocation.
    - When `ProfileReader.Shutdown` runs, the reader MUST stop admitting new `Collect` calls immediately. A periodic reader stops its background loop and finishes its final collection before shutting down attached producers.
-   - Readers are NOT required to block `Shutdown` waiting for arbitrary user-initiated concurrent `Collect` calls to finish before invoking producer `Shutdown`, because blocking could deadlock teardown when `Shutdown` is needed to close a resource that unblocks a stalled `Produce`.
+   - Readers SHOULD NOT be required to block `Shutdown` waiting for arbitrary user-initiated concurrent `Collect` calls to finish before invoking producer `Shutdown`, because blocking could deadlock teardown when `Shutdown` is needed to close a resource that unblocks a stalled `Produce`.
    - Stateful producers that implement `Shutdown` MUST synchronize `Shutdown` with `Produce` and safely handle `Produce` calls that overlap with or arrive after shutdown.
 5. **Default-safe runtime profiling.**
    - Built-in runtime profilers SHOULD default to profile kinds that do not mutate process-wide global sampling rates or exclusively claim single-owner runtime profilers (for example, Go permits only one active `runtime/pprof.StartCPUProfile` per process).
