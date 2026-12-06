@@ -859,11 +859,13 @@ which makes them good candidates to use to construct `job` and `instance`.
 In these exporters and converters, resource attribute values are converted to
 strings as described below before constructing the `job` and `instance` labels:
 
-- If `service.name` is present and non-empty, `service.name` and
-  `service.namespace` MUST be combined as `<service.namespace>/<service.name>`,
-  or `<service.name>` if `service.namespace` is absent or empty, to form the
-  `job` metric label; otherwise, the `job` label is empty and SHOULD be omitted
-  (or set to an empty value if required by the output format).
+- If `service.name` and `service.namespace` are present and non-empty, they MUST
+  be combined as `<service.namespace>/<service.name>` to form the `job` metric
+  label.
+- If `service.name` is present and non-empty, and `service.namespace` is absent
+  or empty, `<service.name>` MUST be used to form the `job` metric label.
+- If `service.name` is absent or empty, the `job` metric label is empty and
+  SHOULD be omitted (or set to an empty value if required by the output format).
 - If `service.instance.id` is present and non-empty, it MUST be used as the
   `instance` metric label; otherwise, the `instance` label is empty and SHOULD
   be omitted (or set to an empty value if required by the output format).
