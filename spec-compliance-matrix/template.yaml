@@ -384,6 +384,8 @@ sections:
           - name: SchemaURL in ResourceMetrics and ScopeMetrics
           - name: SchemaURL in ResourceLogs and ScopeLogs
           - name: Honors the [user agent spec](specification/protocol/exporter.md#user-agent)
+          - name: '[Supports proxy configuration](specification/protocol/exporter.md#proxy)'
+            optional: true
           - name:
               '[Partial Success](https://github.com/open-telemetry/opentelemetry-proto/blob/main/docs/specification.md#partial-success)
               messages are handled and logged for OTLP/gRPC'
