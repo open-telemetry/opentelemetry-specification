@@ -138,7 +138,12 @@ form:
   `wall`/`nanoseconds`) and the sampling interval as `period`, leaving the
   scaling to the backend.
 - Pre-scaled `cpu`/`nanoseconds` (or `wall`/`nanoseconds`) values, with the
-  scaling already applied by the producer.
+  scaling already applied by the producer. The scaled durations are carried in
+  `Sample.values`. Unlike `samples`/`count`, this form cannot use the
+  timestamps-only [`Sample`](./data-format.md#message-sample) shape, in which
+  each timestamp implies a value of `1`. `period_type` and `period` MAY still
+  be set to describe the sampling interval (see [period types](#period-types)).
+  They are descriptive only and do not imply further scaling of the values.
 
 #### Sampled values
 
