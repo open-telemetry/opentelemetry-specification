@@ -198,8 +198,11 @@ and [key name normalization](#key-name-normalization).
 ### Incoming Context
 
 When extraction is enabled, extract once from the environment supplied for the
-invocation, after the instrumentation's propagators are configured. A command
-can use its launch environment. A long-running build daemon uses the
+invocation, after the instrumentation's propagators are configured. Pass a
+`Context` without a `Span` to [`Extract`](api-propagators.md#extract) so that any
+valid `SpanContext` in the result comes from the environment.
+
+A command can use its launch environment. A long-running build daemon uses the
 environment supplied with the current build invocation.
 
 The instrumentation defines the invocation boundary and identifies which spans
