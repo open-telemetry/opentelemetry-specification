@@ -278,28 +278,26 @@ propagation fields outside the set reported by those propagators.
 
 ### Configuration and Defaults
 
-Enable automatic process context propagation explicitly, independently of
-general trace instrumentation. Provide independent controls for incoming
-extraction and child-process injection.
+Instrumentation decides whether process context propagation is enabled by
+default and how it relates to general trace instrumentation. Provide
+independent controls for incoming extraction and child-process injection.
 
-For integrations explicitly enabled for process propagation, `parent` is the
-recommended incoming mode when the instrumentation can identify the
-invocation, the environment supplied for it, and its entry spans. Use `none`
-when the instrumentation cannot establish that boundary, for example when
-an agent only has a shared startup environment. At a defined invocation
-boundary, an explicitly configured incoming mode takes precedence over the
-default. Outgoing-only configuration leaves incoming extraction disabled.
+The recommended incoming mode is `none`, including when the instrumentation
+can identify an invocation boundary. Select `parent` or `link` explicitly to
+extract trace context and baggage with the configured propagators. Enabling
+only child-process injection leaves incoming extraction disabled.
 
 An inherited propagation field may describe an earlier or unrelated
-invocation. Both `parent` and `link` accept context from the invocation's
-environment. Valid propagation fields carry no proof of origin and can affect
-trace correlation, sampling decisions, and downstream baggage.
+invocation. Applying `parent` across a long-running process can attach
+unrelated work to the launch trace long after the launching span ends. Valid
+propagation fields carry no proof of origin and can affect trace correlation,
+sampling decisions, and downstream baggage.
 
-The recommended outgoing default is trace context injection for supported
-launches covered by the opt-in. Sending live baggage to child processes is a
-separate explicit choice. An integration can select propagators for outbound
-process propagation. If it can only inject a combined trace context and
-baggage propagator, enable that combination for child launches explicitly.
+When process instrumentation is enabled, the recommended outgoing default is
+to inject context on supported launches using the configured propagators.
+Inject the current trace context and live baggage when their respective
+propagators are configured. A baggage propagator can emit baggage even when
+there is no valid trace context.
 
 Configuration belongs to the instrumentation and can vary by language and
 technology. Document which spans and launches are covered, the defaults and
