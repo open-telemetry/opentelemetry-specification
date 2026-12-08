@@ -731,7 +731,7 @@ randomness values MUST not be modified.
 ###### ComposableAlwaysOn
 
 * Always returns a `SamplingIntent` with threshold set to sample all spans (threshold = 0)
-* Sets `adjusted_count_reliable` to `true` (except when `ratio` is `0` or rounds to `2^56`, see below)
+* Sets `adjusted_count_reliable` to `true`
 * Does not add any attributes
 
 ###### ComposableAlwaysOff
