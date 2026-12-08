@@ -82,31 +82,48 @@ change, or periodically to indicate the entity still exists.
 | Attribute | Type | Description |
 | --------- | ---- | ----------- |
 | `entity.type` | string | Defines the type of the entity. MUST not change during the lifetime of the entity. For example: "service", "host", "k8s.pod". |
-| `entity.id` | map<string, string> | Attributes that identify the entity. MUST not change during the lifetime of the entity. The map MUST contain at least one attribute. Keys and values MUST be strings. SHOULD follow OpenTelemetry [semantic conventions](https://github.com/open-telemetry/semantic-conventions) for attribute names. |
+| `entity.id` | map<string, string> | Attributes that identify the entity, the entity's ID as defined in the [Entity Data Model](data-model.md). The scope within which the ID is unique is defined by `entity.id_scope.kind`. MUST not change during the lifetime of the entity. The map MUST contain at least one attribute. Keys and values MUST be strings. SHOULD follow OpenTelemetry [semantic conventions](https://github.com/open-telemetry/semantic-conventions) for attribute names. |
+
+**Recommended Attributes**:
+
+| Attribute | Type | Description |
+| --------- | ---- | ----------- |
+| `entity.id_scope.kind` | string | The entity's [ID Scope](data-model.md#identity-scope): `global` or `local`. When absent, the ID Scope is `unspecified`; a producer that cannot determine the scope omits this attribute. |
 
 **Optional Attributes**:
 
 | Attribute | Type | Description |
 | --------- | ---- | ----------- |
 | `entity.description` | map<string, AnyValue> | Descriptive (non-identifying) attributes of the entity. These attributes are not part of the entity's identity. Each Entity State event contains the complete current state of the entity's description. When absent, MUST be treated as an empty map. Follows [AnyValue](../common/README.md#anyvalue) definition: can contain scalar values, arrays, or nested maps. SHOULD follow OpenTelemetry [semantic conventions](https://github.com/open-telemetry/semantic-conventions) for attributes. |
-| `entity.id_scope` | string | The name of the entity's [ID Scope](data-model.md#identity-scope) value: `unspecified`, `global` or `local`. When absent, MUST be treated as `unspecified`. |
-| `entity.id_scope_entity_type` | string | The entity's [Scope Entity Type](data-model.md#identity-scope). MUST be present when `entity.id_scope` is `local` and absent otherwise. |
+| `entity.id_scope.entity_type` | string | The entity's [Scope Entity Type](data-model.md#identity-scope). MUST be present when `entity.id_scope.kind` is `local` and absent otherwise. |
+| `entity.id_scope.entity_id` | map<string, string> | The ID of the entity that scopes this entity's ID, with the same meaning as `entity.id`: the scoping entity's ID attributes, unique within that entity's own scope. MAY be present only when `entity.id_scope.kind` is `local`. When absent, the scoping entity is taken from the event's Resource. Keys and values MUST be strings. |
 | `entity.relationships` | array of maps | Relationships to other entities. Each relationship is a map containing: `type` (string, describes the relationship), `entity.type` (string, the type of the related entity), and `entity.id` (map<string, string>, identifying attributes of the related entity). When absent, MUST be treated as an empty array. |
 | `entity.report.interval` | int64 (seconds) | The reporting period for this entity. MUST be a non-negative value when present. When absent, the reporting period is unknown. A value of `0` indicates that no periodic state events will be sent. A positive value indicates the interval at which periodic state events will be emitted. Can be used by receivers to determine when to expect the next event and infer that an entity is gone if events stop arriving. |
 
 **Identity Scope**:
 
 A consumer computes the entity's [Global Identity](data-model.md#global-identity-composition)
-as defined in the Entity Data Model, with the scoping entity found as follows: it is the
-related entity in `entity.relationships` whose `entity.type` equals the Scope Entity Type, or,
-when there is none, the entity of that type in the event's Resource. If the scoping entity is
-found neither way, the identity is [unresolved](data-model.md#unresolved-identity).
+as defined in the Entity Data Model, with the scoping entity found as follows:
 
-A relationship carries the scoping entity's type and identifying attributes but not its ID
-Scope. That comes from the scoping entity's own Entity State event, which MAY be reported by
+- When `entity.id_scope.entity_id` is present, the scoping entity is the entity of the Scope
+  Entity Type whose ID is `entity.id_scope.entity_id`.
+- Otherwise it is the entity of that type in the event's Resource.
+
+The walk then continues from the scoping entity in the same way, using the ID Scope, Scope
+Entity Type and `entity.id_scope.entity_id` from its own Entity State event, or from its entity
+reference when it is on the Resource.
+
+Like `entity.id`, `entity.id_scope.entity_id` holds only the scoping entity's own ID. A `global`
+scoping entity is matched by type and ID wherever it is reported. A `local` scoping entity is
+matched by type and ID among the entities reported with the same Resource as the event. If no
+entity or more than one entity matches, the identity is
+[unresolved](data-model.md#unresolved-identity). Relationships in `entity.relationships` do not
+identify the scoping entity.
+
+The scoping entity's ID Scope comes from its own Entity State event, which MAY be reported by
 a different producer. Until the consumer has received it, the identity is unresolved. A
-producer that names the scoping entity through a relationship SHOULD also report that entity
-unless another producer does. See [Identity Scope examples](#identity-scope) for both cases.
+producer that names the scoping entity in `entity.id_scope.entity_id` SHOULD also report that
+entity unless another producer does. See [Identity Scope examples](#identity-scope) for both cases.
 
 **Timestamp Field**:
 
@@ -135,12 +152,20 @@ The Entity Delete Event indicates that a particular entity is gone.
 | Attribute | Type | Description |
 | --------- | ---- | ----------- |
 | `entity.type` | string | The type of the entity being deleted. |
-| `entity.id` | map<string, string> | Attributes that identify the entity being deleted. |
+| `entity.id` | map<string, string> | Attributes that identify the entity being deleted, as in the [Entity State Event](#entity-state-event). |
+
+**Recommended Attributes**:
+
+| Attribute | Type | Description |
+| --------- | ---- | ----------- |
+| `entity.id_scope.kind` | string | The deleted entity's ID Scope, as in the [Entity State Event](#entity-state-event). |
 
 **Optional Attributes**:
 
 | Attribute | Type | Description |
 | --------- | ---- | ----------- |
+| `entity.id_scope.entity_type` | string | The deleted entity's Scope Entity Type, as in the [Entity State Event](#entity-state-event). MUST be present when `entity.id_scope.kind` is `local` and absent otherwise. |
+| `entity.id_scope.entity_id` | map<string, string> | Identifies the entity that scopes the deleted entity's ID, as in the [Entity State Event](#entity-state-event). SHOULD be present when the entity's Entity State events carry it, so that the deletion applies to the right entity among entities of the same type that share an ID. |
 | `entity.delete.reason` | string | The reason for entity deletion. Examples: "terminated", "expired", "evicted", "user_requested", "scaled_down". |
 
 **Timestamp Field**:
@@ -177,6 +202,12 @@ Each relationship in the `entity.relationships` array is a map containing:
 | `relationship.type` | string | The type of relationship. Describes the semantic meaning of the relationship (e.g., "scheduled_on", "contains", "depends_on"). See [Standard Relationship Types](#standard-relationship-types). |
 | `entity.type` | string | The type of the target entity. |
 | `entity.id` | map<string, string> | The identifying attributes of the target entity. |
+
+**Optional Fields**:
+
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| `entity.id_scope.entity_id` | map<string, string> | Identifies the entity that scopes the target's ID, with the same meaning as on the [Entity State Event](#entity-state-event). SHOULD be present when the target's [ID Scope](data-model.md#identity-scope) is `local` and its scoping entity is not the entity of that type in the event's Resource, so that targets of the same type that share an ID in different scopes are not confused. |
 
 **Relationship Direction**:
 
@@ -262,7 +293,7 @@ LogRecord:
     entity.type: k8s.pod
     entity.id:
       k8s.pod.uid: abc-123-def-456
-    entity.id_scope: global
+    entity.id_scope.kind: global
     entity.description:
       k8s.pod.name: nginx-deployment-66b6c
       k8s.pod.labels:
@@ -361,12 +392,12 @@ LogRecord:
 ### Identity Scope
 
 The scoping entity of a `local` entity is found either in the event's Resource or through
-a relationship. The examples below follow the OTLP structure, where the Resource is carried
+`entity.id_scope.entity_id`. The examples below follow the OTLP structure, where the Resource is carried
 once on `ResourceLogs` and shared by the log records under it.
 
 **Scoping entity in the Resource.** A host-level OTel Collector emits `process` entity state
 events. Its Resource carries the `host` entity, so every process it reports is scoped by that
-host without naming it in a relationship.
+host without naming it on the event.
 
 ```
 ResourceLogs:
@@ -388,19 +419,19 @@ ResourceLogs:
           entity.id:
             process.pid: 4821
             process.start_time: 1736928900
-          entity.id_scope: local
-          entity.id_scope_entity_type: host
+          entity.id_scope.kind: local
+          entity.id_scope.entity_type: host
           entity.report.interval: 300
 ```
 
-The consumer finds no relationship to a `host`, so it takes the `host` entity from the
-Resource. Its ID Scope is `global`, so the walk stops. The Global Identity of the process is
+The process event has no `entity.id_scope.entity_id`, so the consumer takes the `host`
+entity from the Resource. Its ID Scope is `global`, so the walk stops. The Global Identity of the process is
 `{host.id, process.pid, process.start_time}`.
 
-**Scoping entity through a relationship.** A cluster-level receiver emits `k8s.container`
+**Scoping entity named on the event.** A cluster-level receiver emits `k8s.container`
 and `k8s.pod` entity state events. Its Resource carries the `k8s.cluster` entity, which is
-not what scopes a container. The container is scoped by its Pod and names it in a `part_of`
-relationship. The Pod's own event carries the Pod's ID Scope.
+not what scopes a container. The container is scoped by its Pod and names it in
+`entity.id_scope.entity_id`. The Pod's own event carries the Pod's ID Scope.
 
 ```
 ResourceLogs:
@@ -419,8 +450,10 @@ ResourceLogs:
           entity.type: k8s.container
           entity.id:
             k8s.container.name: nginx
-          entity.id_scope: local
-          entity.id_scope_entity_type: k8s.pod
+          entity.id_scope.kind: local
+          entity.id_scope.entity_type: k8s.pod
+          entity.id_scope.entity_id:
+            k8s.pod.uid: abc-123-def-456
           entity.description:
             k8s.container.restart_count: 2
           entity.relationships:
@@ -434,13 +467,13 @@ ResourceLogs:
           entity.type: k8s.pod
           entity.id:
             k8s.pod.uid: abc-123-def-456
-          entity.id_scope: global
+          entity.id_scope.kind: global
           entity.description:
             k8s.pod.name: nginx-deployment-66b6c
 ```
 
-The consumer finds the `k8s.pod` relationship on the container event and takes `k8s.pod.uid`
-from it. The Pod's Entity State event reports `global`, so the walk stops. The Global Identity
+The consumer takes the Pod from `entity.id_scope.entity_id`. The `part_of` relationship
+describes the topology and plays no role in identity. The Pod's Entity State event reports `global`, so the walk stops. The Global Identity
 of the container is `{k8s.pod.uid, k8s.container.name}`. The `k8s.cluster` entity on the
 Resource is not part of it. Had the consumer not received the Pod's Entity State event, the
 container's identity would be unresolved until it arrives.
@@ -459,5 +492,6 @@ LogRecord:
     entity.type: k8s.pod
     entity.id:
       k8s.pod.uid: abc-123-def-456
+    entity.id_scope.kind: global
     entity.delete.reason: terminated
 ```
