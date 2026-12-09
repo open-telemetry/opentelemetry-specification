@@ -245,48 +245,21 @@ previous context afterward.
 
 ### Child Process Injection
 
-When child-process injection is enabled, use the environment the application
-would pass to the child as the starting point. Apply changes to a copy to
-preserve the parent environment and caller-owned launch settings.
+When child-process injection is enabled, inject the current propagation
+context into a copy of the environment the application would pass to the child.
+Keep fields for each application-supplied propagation format together during
+injection and cleanup, honoring explicit settings and removals.
 
-If the application explicitly sets or removes any field of a propagation
-format, preserve that format's fields and removals as supplied by the
-application. Exclude the format from both injection and cleanup. If the
-instrumentation can detect an explicit change but cannot isolate its format
-within a composite propagator, skip that composite for the launch.
-
-Use the environment as supplied by default in either of these cases:
-
-- The launch API identifies a complete caller-supplied environment but cannot
-  identify individual edits. For example, a non-nil Go `Cmd.Env` is a
-  caller-supplied environment even when populated from the parent environment.
-- The launch API exposes only the effective environment, with no way to tell
-  which fields the caller set or removed.
-
-An integration can offer a separate, explicit opt-in to injection in these
-cases. With that opt-in, treat propagation fields of unknown origin as
-inherited and continue to honor any detectable caller settings and removals.
-Document that injection can replace caller-supplied values or add back fields
-the caller removed.
-
-Collect the output of the remaining propagators before editing the copy. If
-the output is empty, use the environment the application would pass to the
-child. Otherwise, clear inherited fields reported by those propagators through
-[Fields](api-propagators.md#fields), including fields absent from the output,
-then apply the output. Normalize the reported field names and match them using
-the destination environment's lookup rules, including case-insensitive
-matching on Windows. A composite that emits only baggage can therefore clear
-inherited trace fields that are eligible for cleanup.
+If injection emits no fields, use the environment the application would pass
+to the child. Otherwise, clear inherited fields reported by the selected
+propagators through [Fields](api-propagators.md#fields) before applying their
+output. Normalize the reported field names and match them using the child
+environment's lookup rules.
 
 Child code can read inherited and injected fields directly from its
-environment. Outgoing baggage can come from another carrier, such as an
-HTTP request, even when incoming environment extraction is `none`. To prevent
-propagation across a trust boundary, disable injection for those launches and
-filter inherited propagation fields from the child environment.
-
-Applications can also filter inherited fields outside the set reported by
-the configured propagators. Supplying a complete filtered environment uses
-the pass-through default described above.
+environment. To prevent propagation across a trust boundary, disable injection
+for those launches and filter inherited propagation fields from the child
+environment.
 
 ### Configuration and Defaults
 
