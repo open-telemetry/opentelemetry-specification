@@ -178,7 +178,7 @@ sections:
       - name: '`get_meter` accepts name, `version` and `schema_url`.'
         status: '?'
       - name: '`get_meter` accepts `attributes`.'
-        status: '?'
+        status: '+'
       - name: When an invalid `name` is specified a working `Meter` implementation is returned as a fallback.
         status: '+'
       - name: The fallback `Meter` `name` property keeps its original invalid value.
@@ -212,7 +212,7 @@ sections:
           the same `Meter` using the same `name`.
         status: '+'
       - name: Duplicate instrument registration name conflicts are resolved by using the first-seen for the stream name.
-        status: '-'
+        status: '+'
       - name: It is possible to register two instruments with same `name` under different `Meter`s.
         status: '?'
       - name: Instrument names conform to the specified syntax.
@@ -264,7 +264,7 @@ sections:
       - name: The `View` allows configuring the name, description, attributes keys and aggregation of the resulting metric stream.
         status: '?'
       - name: The `View` allows configuring excluded attribute keys of resulting metric stream.
-        status: '?'
+        status: '+'
       - name: The `View` allows configuring the exemplar reservoir of resulting metric stream.
         status: '?'
       - name: The SDK allows more than one `View` to be specified per instrument.
@@ -344,17 +344,17 @@ sections:
           aggregation.
         status: '+'
       - name: A metric Producer accepts an optional metric Filter
-        status: '?'
+        status: '+'
       - name: The metric Reader implementation supports registering metric Filter and passing them  its registered metric Producers
-        status: '?'
+        status: '+'
       - name: The metric SDK's metric Producer implementations uses the metric Filter
         status: '?'
       - name: Metric SDK implements [cardinality limit](./specification/metrics/sdk.md#cardinality-limits)
-        status: '?'
+        status: '+'
       - name: Metric SDK supports configuring cardinality limit at MeterReader level
-        status: '?'
+        status: '+'
       - name: Metric SDK supports configuring cardinality limit per metric (using Views)
-        status: '?'
+        status: '+'
       - name: Metric SDK supports per-timeseries cumulative start timestamps
         status: '?'
       - name: The metric SDK's periodic Reader implementation supports the `maxExportBatchSize` parameter
@@ -604,7 +604,7 @@ sections:
           - name: Metric Exporter configurable temporality preference
             status: '?'
           - name: Metric Exporter configurable default aggregation
-            status: '?'
+            status: '+'
       - heading: '**[Zipkin](specification/trace/sdk_exporters/zipkin.md)**'
         features:
           - name: Zipkin V1 JSON
