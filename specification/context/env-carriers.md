@@ -239,9 +239,9 @@ previous context afterward.
 
 When child-process injection is enabled, inject the current propagation
 context into the child's launch environment while preserving the parent
-environment and the application's original launch settings. When the
-application sets or removes a propagation field, preserve that entire format
-as the application would pass it to the child.
+environment and the application's original launch settings. When instrumentation
+can identify a propagation field the application set or removed, preserve that
+entire format as the application would pass it to the child.
 
 If injection emits no fields, use the environment the application would pass
 to the child. Otherwise, for formats left to instrumentation, clear inherited
