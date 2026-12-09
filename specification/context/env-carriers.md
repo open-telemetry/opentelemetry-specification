@@ -222,16 +222,8 @@ Incoming context can be handled in three modes:
   entry span, preserving its selected parent or root.
 - **`none`:** Skip automatic extraction of trace context and baggage.
 
-Supply the parent or link at [span creation](../trace/api.md#span-creation),
-before sampling, preserving the extracted span context's remote status, trace
-flags, and trace state. When using an extracted parent, the instrumentation
-supplies it in the context with which it creates the entry span. Under the
-[Trace API parent-selection rules](../trace/api.md#determining-the-parent-span-from-a-context),
-a `Context` supplied to span creation without a `Span` produces a root span.
-
-With [ParentBased](../trace/sdk.md#parentbased), the selected parent or root
-determines which sampler is called in `link` mode. Samplers can also consider
-links supplied at span creation.
+Supply the extracted parent or link at
+[span creation](../trace/api.md#span-creation) so the sampler can consider it.
 
 Both `parent` and `link` use baggage accepted by their configured propagators.
 When only baggage is available, add it to the invocation context and use the
@@ -246,15 +238,17 @@ previous context afterward.
 ### Child Process Injection
 
 When child-process injection is enabled, inject the current propagation
-context into a copy of the environment the application would pass to the child.
-Keep fields for each application-supplied propagation format together during
-injection and cleanup, honoring explicit settings and removals.
+context into the child's launch environment while preserving the parent
+environment and the application's original launch settings. When the
+application sets or removes a propagation field, preserve that entire format
+as the application would pass it to the child.
 
 If injection emits no fields, use the environment the application would pass
-to the child. Otherwise, clear inherited fields reported by the selected
-propagators through [Fields](api-propagators.md#fields) before applying their
-output. Normalize the reported field names and match them using the child
-environment's lookup rules.
+to the child. Otherwise, for formats left to instrumentation, clear inherited
+fields reported by the selected propagators through
+[Fields](api-propagators.md#fields) before applying their output. Normalize
+the reported field names and match them using the child environment's lookup
+rules.
 
 Child code can read inherited and injected fields directly from its
 environment. To prevent propagation across a trust boundary, disable injection
