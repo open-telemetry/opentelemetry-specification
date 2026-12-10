@@ -470,8 +470,12 @@ API support is defined as follows.
 
 * API stability, as defined above, MUST be maintained.
 
-* A version of the SDK which supports the latest minor version of the last major version of the API will continue to be maintained during LTS.
-Bug and security fixes MUST be backported. Additional feature development is NOT RECOMMENDED.
+* Throughout the LTS period for a superseded API major version, the language
+  implementation MUST maintain at least one SDK version that supports the latest
+  minor release of that API major version, including bug and security fixes.
+  This requirement MAY be met by maintaining an older SDK release line, in which
+  case bug and security fixes MUST be backported to that release line and
+  additional feature development on it is NOT RECOMMENDED.
 
 * Contrib packages available when the API is versioned MUST continue to be maintained for the duration of LTS.
 Bug and security fixes will be backported.
