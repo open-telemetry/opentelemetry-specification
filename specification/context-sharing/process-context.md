@@ -154,7 +154,7 @@ External readers (such as the OpenTelemetry eBPF Profiler or OBI) MUST follow th
 
    If the reader detects its own value for an attribute that is also present in the published `resource` (e.g. `service.instance.id`), it SHOULD use the published value.
 
-Readers SHOULD gracefully handle missing, incomplete, or invalid mappings. If a process does not publish context or if decoding fails, readers SHOULD fall back to default resource detection mechanisms.
+Readers SHOULD gracefully handle missing, incomplete, or invalid mappings, as well as processes that incorrectly publish more than one process context. If a process does not publish context or if decoding fails, readers SHOULD fall back to default resource detection mechanisms.
 Readers SHOULD limit the number of times they restart the reading protocol, and treat the context as unavailable for that read once the limit is reached.
 
 Readers SHOULD use APIs such as `process_vm_readv` or equivalent to handle issues inherent to racy cross-process memory access gracefully.
