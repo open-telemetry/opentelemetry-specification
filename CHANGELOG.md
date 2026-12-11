@@ -58,6 +58,9 @@ release.
 
 - Add zstd as a specified OTLP compression codec.
   ([#5321](https://github.com/open-telemetry/opentelemetry-specification/pull/5321))
+- Add OTEP proposing an Instrumentation Stability API (`Stability` parameter and
+  provider `minimum_stability` configuration).
+  ([#5399](https://github.com/open-telemetry/opentelemetry-specification/pull/5399))
 
 ## v1.63.0 (2026-11-23)
 
