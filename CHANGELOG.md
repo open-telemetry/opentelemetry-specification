@@ -11,6 +11,10 @@ release.
 
 ### Traces
 
+- Clarify `ComposableAnnotating` field preservation and attribute precedence,
+  clarify `ComposableProbability` zero/underflow behavior, and fix stale
+  `CompositeSampler` example.
+  ([#5457](https://github.com/open-telemetry/opentelemetry-specification/pull/5457))
 - Add Development span `Type` field to the traces data model.
   ([#5433](https://github.com/open-telemetry/opentelemetry-specification/pull/5433))
 
