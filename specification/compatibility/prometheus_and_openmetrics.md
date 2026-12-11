@@ -639,10 +639,6 @@ When converting to a Prometheus NHCB, only a single NHCB metric MUST be created:
   converting nanoseconds to milliseconds.
 - If set, `StartTimeUnixNano` SHOULD be transformed into Prometheus `StartTime`,
   following the appropriate format used by each Prometheus protocol.
-- The bucket boundaries in `ExplicitBounds` are written into the NHCB
-  `CustomValues` in ascending order. The implicit `+Inf` upper bound MUST NOT be
-  written into `CustomValues`; it is represented by the overflow bucket at index
-  `len(CustomValues)`.
 - All fields of the NHCB that are not explicitly referenced here MUST be set to
   their zero value, such as zero threshold, zero count, negative spans, negative
   deltas, etc.
@@ -652,12 +648,16 @@ When converting to a Prometheus NHCB, only a single NHCB metric MUST be created:
 - If the `NoRecordedValue` flag is set to `true`, the NHCB MUST be marked as
   [stale](https://prometheus.io/docs/specs/native_histograms/#staleness-markers):
   - The Native Histogram `Sum` MUST be set to the Stale NaN value.
-  - The Native Histogram `Count` MUST be set to zero. `PositiveSpans` and
-    `PositiveDeltas` MUST be left empty.
+  - The Native Histogram `Count` MUST be set to zero. `CustomValues`,
+    `PositiveSpans`, and `PositiveDeltas` MUST be left empty.
 - If the `NoRecordedValue` flag is set to `false`:
   - `Count` is converted to Native Histogram `Count`.
   - `Sum`, if set, is converted to the Native Histogram `Sum`; otherwise, the
     metric point MUST be dropped.
+  - The bucket boundaries in `ExplicitBounds` are written into the NHCB
+    `CustomValues` in ascending order. The implicit `+Inf` upper bound MUST NOT
+    be written into `CustomValues`; it is represented by the overflow bucket at
+    index `len(CustomValues)`.
   - The dense `BucketCounts` are converted into the
     [sparse bucket layout](https://prometheus.io/docs/specs/native_histograms/#buckets)
     in `PositiveSpans` and `PositiveDeltas` (even for buckets with negative
