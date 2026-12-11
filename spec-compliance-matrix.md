@@ -320,8 +320,8 @@ Disclaimer: Declarative configuration is currently in Development status - work 
 
 | Feature | Optional | Go | Java | JS | Python | Ruby | Erlang | PHP | Rust | C++ | .NET | Swift | Kotlin |
 | ------- | -------- | -- | ---- | -- | ------ | ---- | ------ | --- | ---- | --- | ---- | ----- | ------ |
-| [Provide an injectable distribution](specification/library-guidelines.md#automatic-injection) | X | - | - | - | - | - | - | - | - | - | - | - | - |
-| [Document activation mechanism and prerequisites in an injection mechanism contract subject to semantic versioning](specification/library-guidelines.md#automatic-injection) | if above | - | - | - | - | - | - | - | - | - | - | - | - |
+| [Provide an injectable distribution](specification/library-guidelines.md#automatic-injection) | X |  |  |  |  |  |  |  |  |  |  |  |  |
+| [Document activation mechanism and prerequisites in an injection mechanism contract subject to semantic versioning](specification/library-guidelines.md#automatic-injection) | if above |  |  |  |  |  |  |  |  |  |  |  |  |
 
 ## Exporters
 
