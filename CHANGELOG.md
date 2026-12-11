@@ -43,6 +43,9 @@ release.
 
 ### Compatibility
 
+- Stabilize the Pull Metric Exporter section of the Prometheus Metrics Exporter
+  specification.
+  ([#5413](https://github.com/open-telemetry/opentelemetry-specification/pull/5413))
 - Stabilize the OpenTelemetry Exponential Histogram to Prometheus Native Histogram
   with standard (exponential) schema transformation.
   ([#5272](https://github.com/open-telemetry/opentelemetry-specification/pull/5272))
