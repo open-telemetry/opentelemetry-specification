@@ -108,7 +108,7 @@ formats is required. Implementing more than one format is optional.
 | It is possible to create any number of `MeterProvider`s. | X | + | + | + | + | + | + | + | + | + | + |  | + |
 | `MeterProvider` provides a way to get a `Meter`. |  | + | + | + | + | + | + | + | + | + | - |  | + |
 | `get_meter` accepts name, `version` and `schema_url`. |  | + | + | + | + |  | + | + | + | + | - |  | + |
-| `get_meter` accepts `attributes`. |  | + | - | - | + |  |  | + | + | + | + |  | + |
+| `get_meter` accepts `attributes`. |  | + | - | - | + | + |  | + | + | + | + |  | + |
 | When an invalid `name` is specified a working `Meter` implementation is returned as a fallback. |  | + | + | + | + | + | + |  | + | + | - |  | + |
 | The fallback `Meter` `name` property keeps its original invalid value. | X | + | - | + | + | + | + |  | + | - | - |  | - |
 | Associate `Meter` with `InstrumentationScope`. |  | + | + | + | + | + | + |  | + | + | + |  | + |
@@ -124,7 +124,7 @@ formats is required. Implementing more than one format is optional.
 | Instruments have an optional unit of measure. |  | + | + | + | + | + | + | + | + | + | + |  | + |
 | Instruments have an optional description. |  | + | + | + | + | + | + | + | + | + | + |  | + |
 | A valid instrument MUST be created and warning SHOULD be emitted when multiple instruments are registered under the same `Meter` using the same `name`. |  | + | + | + | + | + | + |  |  | + | + |  | - |
-| Duplicate instrument registration name conflicts are resolved by using the first-seen for the stream name. |  |  | + |  | + | - | + |  |  | + | + |  | - |
+| Duplicate instrument registration name conflicts are resolved by using the first-seen for the stream name. |  |  | + |  | + | + | + |  |  | + | + |  | - |
 | It is possible to register two instruments with same `name` under different `Meter`s. |  | + | + | + | + |  | + |  | + | + | + |  | - |
 | Instrument names conform to the specified syntax. |  | + | + | + | + | + | + |  |  | + | + |  | + |
 | Instrument units conform to the specified syntax. |  | - | + |  | + | + | + |  | + | + | + |  | + |
@@ -148,7 +148,7 @@ formats is required. Implementing more than one format is optional.
 | The `View` instrument selection criteria supports wildcards. | X | + | + | + | + | + | - |  | + | + | + |  | - |
 | The `View` instrument selection criteria supports the match-all wildcard. |  | + | + | + | + | + | + |  | + | + | + |  | - |
 | The `View` allows configuring the name, description, attributes keys and aggregation of the resulting metric stream. |  | + | + | + | + |  | + | + | + | + | - |  | - |
-| The `View` allows configuring excluded attribute keys of resulting metric stream. |  | + | + | + |  |  | - |  |  |  | + |  | - |
+| The `View` allows configuring excluded attribute keys of resulting metric stream. |  | + | + | + |  | + | - |  |  |  | + |  | - |
 | The `View` allows configuring the exemplar reservoir of resulting metric stream. | X | + | - | - | + |  | - |  |  |  | - |  | - |
 | The SDK allows more than one `View` to be specified per instrument. | X | + | + | + | + | + | + |  | + | + | + |  | - |
 | The `MeterProvider` supports configuring `view_matching_mode` to enable composable View matching. | X | - | - | - | - | - | - | - | - | - | - | - | - |
@@ -185,12 +185,12 @@ formats is required. Implementing more than one format is optional.
 | An `ExemplarReservoir` has an `offer` method with access to the measurement value, attributes, `Context` and timestamp. |  | + | - | - | + | + | + | + |  |  | - |  | - |
 | The metrics SDK provides a `SimpleFixedSizeExemplarReservoir` that is used by default for all aggregations except `ExplicitBucketHistogram`. |  | + | + | - | + | + | + | + |  |  | + |  | - |
 | The metrics SDK provides an `AlignedHistogramBucketExemplarReservoir` that is used by default for `ExplicitBucketHistogram` aggregation. |  | + | + | - | + | + | + |  |  |  | + |  | - |
-| A metric Producer accepts an optional metric Filter |  | - | - |  |  |  | - |  |  |  |  |  | - |
-| The metric Reader implementation supports registering metric Filter and passing them  its registered metric Producers |  | - | - |  |  |  | - |  |  |  |  |  | - |
+| A metric Producer accepts an optional metric Filter |  | - | - |  |  | + | - |  |  |  |  |  | - |
+| The metric Reader implementation supports registering metric Filter and passing them  its registered metric Producers |  | - | - |  |  | + | - |  |  |  |  |  | - |
 | The metric SDK's metric Producer implementations uses the metric Filter |  | - | - |  |  |  | - |  |  |  |  |  | - |
-| Metric SDK implements [cardinality limit](./specification/metrics/sdk.md#cardinality-limits) |  | + | + | + | - |  | - |  | - | + | + |  | - |
+| Metric SDK implements [cardinality limit](./specification/metrics/sdk.md#cardinality-limits) |  | + | + | + | - | + | - |  | - | + | + |  | - |
 | Metric SDK supports configuring cardinality limit at MeterReader level |  | - | + | + | - |  | - |  | - | - | - |  | - |
-| Metric SDK supports configuring cardinality limit per metric (using Views) |  | - | + | + | - |  | - |  | - | - | + |  | - |
+| Metric SDK supports configuring cardinality limit per metric (using Views) |  | - | + | + | - | + | - |  | - | - | + |  | - |
 | Metric SDK supports per-timeseries cumulative start timestamps |  |  | + |  | + |  |  |  |  |  | - |  | - |
 | The metric SDK's periodic Reader implementation supports the `maxExportBatchSize` parameter |  | + | + | + | - | - | - | - | - | - | + | - | - |
 
@@ -350,7 +350,7 @@ Disclaimer: Declarative configuration is currently in Development status - work 
 | [Partial Success](https://github.com/open-telemetry/opentelemetry-proto/blob/main/docs/specification.md#partial-success) messages are handled and logged for OTLP/gRPC | X | + | - |  |  |  |  | + |  |  | - |  | - |
 | [Partial Success](https://github.com/open-telemetry/opentelemetry-proto/blob/main/docs/specification.md#partial-success-1) messages are handled and logged for OTLP/HTTP | X | + | - |  |  |  |  | + |  |  | - |  | + |
 | Metric Exporter configurable temporality preference |  | + | + |  | + |  |  | + |  |  | + |  | - |
-| Metric Exporter configurable default aggregation |  | + | + |  | + |  |  |  |  |  | + |  | - |
+| Metric Exporter configurable default aggregation |  | + | + |  | + | + |  |  |  |  | + |  | - |
 | **[Zipkin](specification/trace/sdk_exporters/zipkin.md)** | Optional | Go | Java | JS | Python | Ruby | Erlang | PHP | Rust | C++ | .NET | Swift | Kotlin |
 | Zipkin V1 JSON | X | - | + |  | + | - | - | - | - | - | - | - | - |
 | Zipkin V1 Thrift | X | - | + |  | [-][py1174] | - | - | - | - | - | - | - | - |
