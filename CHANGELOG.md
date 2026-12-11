@@ -11,6 +11,36 @@ release.
 
 ### Traces
 
+### Metrics
+
+### Logs
+
+### Baggage
+
+### Profiles
+
+### Resource
+
+### Entities
+
+### Common
+
+### OpenTelemetry Protocol
+
+### Compatibility
+
+### SDK Configuration
+
+### Supplementary Guidelines
+
+### OTEPs
+
+## v1.64.0 (2026-12-15)
+
+### Context
+
+### Traces
+
 - Add Development span `Type` field to the traces data model.
   ([#5433](https://github.com/open-telemetry/opentelemetry-specification/pull/5433))
 
@@ -33,6 +63,8 @@ release.
 
 ### Common
 
+- Clarify SDK maintenance during API long-term support.
+  ([#5500](https://github.com/open-telemetry/opentelemetry-specification/pull/5500))
 - Mark reserved attributes in semantic conventions as Stable.
   ([#5434](https://github.com/open-telemetry/opentelemetry-specification/pull/5434))
 - Specify mapping of boolean values to `AnyValue`'s `bool_value` field in
