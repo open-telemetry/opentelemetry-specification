@@ -13,6 +13,7 @@ linkTitle: Mapping to AnyValue
 
 - [Converting to AnyValue](#converting-to-anyvalue)
   * [Primitive Values](#primitive-values)
+    + [Boolean Values](#boolean-values)
     + [Integer Values](#integer-values)
     + [Enumerations](#enumerations)
     + [Floating Point Values](#floating-point-values)
@@ -53,6 +54,13 @@ or data coming from other formats that needs to be converted to AnyValue SHOULD
 follow the rules described below.
 
 ### Primitive Values
+
+#### Boolean Values
+
+Boolean values (`true` and `false`) SHOULD be converted to AnyValue's
+[bool_value](https://github.com/open-telemetry/opentelemetry-proto/blob/38b5b9b6e5257c6500a843f7fdacf89dd95833e8/opentelemetry/proto/common/v1/common.proto#L32)
+field. For boolean values, this rule takes precedence over the integer
+conversion rules.
 
 #### Integer Values
 
