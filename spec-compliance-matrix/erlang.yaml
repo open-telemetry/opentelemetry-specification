@@ -593,6 +593,8 @@ sections:
             status: '-'
           - name: Honors the [user agent spec](specification/protocol/exporter.md#user-agent)
             status: '?'
+          - name: '[Supports proxy configuration](specification/protocol/exporter.md#proxy)'
+            status: '-'
           - name:
               '[Partial Success](https://github.com/open-telemetry/opentelemetry-proto/blob/main/docs/specification.md#partial-success)
               messages are handled and logged for OTLP/gRPC'

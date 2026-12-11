@@ -41,6 +41,10 @@ release.
 
 ### OpenTelemetry Protocol
 
+- Add Proxy URL, Proxy Username, and Proxy Password configuration options to
+  the OTLP exporter.
+  ([#5415](https://github.com/open-telemetry/opentelemetry-specification/pull/5415))
+
 ### Compatibility
 
 - Stabilize the OpenTelemetry Exponential Histogram to Prometheus Native Histogram
