@@ -174,20 +174,16 @@ Every entity therefore records an **ID Scope**, and when that scope is `local`, 
 | `local` | MUST be set | The ID is unique only within an entity of that type, because whatever assigns it only avoids collisions within that entity. |
 | `unspecified` | MUST be empty | The producer did not state the scope. The identity is [unresolved](#unresolved-identity). |
 
-Both fields describe the entity's own ID. They say what kind of entity the ID is
-unique within, not which particular entity, and that follows from the
-identifying attributes the producer populated.
+Both fields describe the entity's own ID: what kind of entity it is unique
+within, not which particular entity. They do not express containment,
+ownership, or hierarchy, and `global` does not mean top-level: a `k8s.pod` has a
+`global` ID and still runs on a `k8s.node`. Relationships between entities are a
+separate concern, see [Entity Relationships](entity-events.md#entity-relationships).
 
-Both fields describe identity only. They do not express containment, ownership,
-or hierarchy between entities, and `global` does not mean top-level: a `k8s.pod`
-has a `global` ID and still runs on a `k8s.node`. Relationships between
-entities are a separate concern, see
-[Entity Relationships](entity-events.md#entity-relationships).
-
-The producer of an entity MUST set the ID Scope, and MUST set the Scope Entity
-Type when that scope is `local`. A producer that cannot determine the scope of
-an ID it generated MUST use `unspecified` rather than guess, so that consumers
-do not treat a scoped ID as globally unique.
+The producer of an entity MUST set both fields as defined in the table above.
+A producer that cannot determine the scope of an ID it generated MUST use
+`unspecified` rather than guess, so that consumers do not treat a scoped ID as
+globally unique.
 
 A component MUST NOT set or modify either field on an entity it did not produce.
 Only the producer of an entity knows how it generated that entity's ID. A
