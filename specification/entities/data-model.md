@@ -219,6 +219,9 @@ entity's identity.
 > version the producer used, or an out-of-band entity catalog. Semantic
 > conventions tell producers what to write; they are not needed to read it.
 
+<!-- TODO: add ID Scope and Scope Entity Type to the SDK Entity API, see
+https://github.com/open-telemetry/opentelemetry-specification/issues/5513 -->
+
 ### Global Identity Composition
 
 An entity's **Local Identity** is its ID attributes. Its **Global Identity** is
