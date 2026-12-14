@@ -16,6 +16,7 @@ release.
 - BREAKING: Remove the deprecated Zipkin exporter specification, including the
   span transformation rules and SDK environment variable settings.
   See the [Zipkin exporter migration guide](https://opentelemetry.io/blog/2025/deprecating-zipkin-exporters/).
+  ([#5514](https://github.com/open-telemetry/opentelemetry-specification/pull/5514))
 
 ### Metrics
 
