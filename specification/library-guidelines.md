@@ -27,10 +27,8 @@ _Note to OpenTelemetry client Authors:_ OpenTelemetry specification, API and SDK
         - In-memory (mock) exporter that accumulates telemetry data in the local memory and allows to inspect it (useful for e.g. unit tests).
     - metrics
         - Prometheus.
-    - trace
-        - Zipkin.
 
-    Note: some of these support multiple protocols (e.g. gRPC, Thrift, etc). The exact list of protocols to implement in the exporters is TBD.
+    Note: some of these support multiple protocols (e.g. gRPC and HTTP).
 
     Other vendor-specific exporters (exporters that implement vendor protocols) should not be included in OpenTelemetry clients and should be placed elsewhere (the exact approach for storing and maintaining vendor-specific exporters will be defined in the future).
 
