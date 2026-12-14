@@ -263,13 +263,10 @@ telemetry is about. A consumer:
   data, that every Resource it receives is scoped by the same entity, as in a
   pipeline that collects from a single cluster.
 
-An unresolved identity is expected when one component reports an entity and a
-different component reports the entity that scopes it. It resolves once that
-component adds its entity to the Resource. For example, `k8s.namespace` is
-identified by `k8s.namespace.name`, which is unique only within a cluster, and
-the Kubernetes API exposes no cluster identity, so a receiver watching
-Kubernetes objects can only report the namespace. A resource detector that knows
-the cluster completes the chain by adding `k8s.cluster`.
+An unresolved identity is expected when a different component reports the
+scoping entity. It resolves once that entity is reported, for example when a
+resource detector adds `k8s.cluster` to the Resource of a `k8s.namespace`
+reported by a receiver watching Kubernetes objects.
 
 ## Merging of Entities
 
