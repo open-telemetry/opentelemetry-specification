@@ -254,11 +254,9 @@ The consumer MUST stop and the identity is [unresolved](#unresolved-identity).
 
 ### Unresolved Identity
 
-An entity's identity is **unresolved** when its ID Scope is `unspecified`, when
-a scoping entity in its chain is missing from the Resource, or when the chain is
-cyclic. A `local` ID Scope with an empty Scope Entity Type does not conform to
-this specification, and a consumer that receives one MUST also treat the
-identity as unresolved.
+An entity's identity is **unresolved** when the walk in
+[Global Identity Composition](#global-identity-composition) does not end at a
+`global` entity.
 
 An unresolved entity is still a valid entity and still describes the object the
 telemetry is about. A consumer:
