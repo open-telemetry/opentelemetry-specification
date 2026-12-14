@@ -67,7 +67,7 @@ The payload uses protobuf with the [`ProcessContext` message][process-context-pr
 
 `ProcessContext` contains:
 
-- `resource`, containing the [Resource](../resource/README.md) attributes describing this process.
+- `resource`, containing an attribute projection of the [Resource](../resource/README.md) describing this process. It does not carry a [Schema URL](../schemas/README.md#schema-url).
 
   Attribute keys MUST be unique.
 
@@ -144,7 +144,7 @@ External readers (such as the OpenTelemetry eBPF Profiler or OBI) MUST follow th
 
 6. **Memory barrier**: Ensure previous reads terminate before proceeding (`atomic_thread_fence(memory_order_seq_cst)` or equivalent).
 
-7. **Re-verify header**: Read `monotonic_published_at_ns` again. If it has not changed, the read of header + payload is consistent. This ensures there were no concurrent changes to the process context.
+7. **Re-verify header**: Read `monotonic_published_at_ns` again. If it has not changed, the reader treats the read of header + payload as consistent. Because cross-process read APIs such as `process_vm_readv` provide no atomicity guarantee, this comparison is best-effort.
 
    If `monotonic_published_at_ns` is different from the value read in step 3, restart at 2 (the reader MAY skip signature and version validation after mapping is considered established).
 
@@ -152,14 +152,18 @@ External readers (such as the OpenTelemetry eBPF Profiler or OBI) MUST follow th
 
 9. **Apply attributes**: Use the decoded resource attributes to enrich telemetry collected from this process.
 
+   Each successful read MUST replace the previously applied process-context attributes in full rather than merging them with earlier payloads.
+
+   Because `ProcessContext` does not carry a Schema URL, readers MUST treat the published `resource` as having an unknown Schema URL and merge its attributes by exact key match without failing due to schema mismatch. Readers are not expected to perform schema transformation on published attributes.
+
    If the reader detects its own value for an attribute that is also present in the published `resource` (e.g. `service.instance.id`), it SHOULD use the published value.
 
 Readers SHOULD gracefully handle missing, incomplete, or invalid mappings, as well as processes that incorrectly publish more than one process context. If a process does not publish context or if decoding fails, readers SHOULD fall back to default resource detection mechanisms.
 Readers SHOULD limit the number of times they restart the reading protocol, and treat the context as unavailable for that read once the limit is reached.
 
-Readers SHOULD use APIs such as `process_vm_readv` or equivalent to handle issues inherent to racy cross-process memory access gracefully.
+Readers SHOULD use APIs such as `process_vm_readv` or equivalent to handle issues inherent to racy cross-process memory access gracefully. If a read operation for the header or payload returns fewer bytes than requested, readers MUST treat the read as failed and discard the snapshot.
 
-After a successful read, an unchanged `monotonic_published_at_ns` value indicates that the payload remains consistent with that read. Readers MAY use `monotonic_published_at_ns` as a cache invalidation key.
+After a successful read, an unchanged `monotonic_published_at_ns` value indicates that the payload remains consistent with that read. Readers MAY use `monotonic_published_at_ns` as a cache invalidation key. Readers that cache the mapping address or `monotonic_published_at_ns` MUST discard those cached values and return to step 1 if reading the cached header fails, if its signature or version is no longer valid, or if the reader observes a process image change (e.g. `execve`).
 
 > [!NOTE]
 > The different names in `/proc/<pid>/maps` result from the fallback options used to set up and name the mapping: `[anon_shmem:OTEL_CTX]` means both `memfd_create` and `prctl` succeeded; `[anon:OTEL_CTX]` means `memfd_create` failed but `prctl` succeeded; `/memfd:OTEL_CTX` means `memfd_create` succeeded but `prctl` failed. If both `memfd_create` and `prctl` fail, no valid context is established and the publisher treats publication as failed.
@@ -182,13 +186,13 @@ When attributes change, publishers MUST follow these steps to update the process
 
 ## SDK Configuration
 
-SDKs MUST provide a way to enable and disable Process Context Sharing. While at Alpha status, it SHOULD default to disabled. Where publication is unsupported (e.g. non-Linux), the SDK MUST treat it as a no-op.
+SDKs MUST provide a way to enable and disable Process Context Sharing. While at Alpha status, it SHOULD default to disabled, whether configured using environment variables or [declarative configuration](../configuration/README.md#declarative-configuration). Where publication is unsupported (e.g. non-Linux), the SDK MUST treat it as a no-op.
 
 | Name                                        | Description                                | Default | Type    |
 |---------------------------------------------|--------------------------------------------|---------|---------|
 | `OTEL_EXPERIMENTAL_PROCESS_CONTEXT_ENABLED` | Enable Process Context Sharing publication | `false` | Boolean |
 
-By default, the published `resource` MUST be the `Resource` produced by the SDK's [Resource Provider](../resource/sdk.md#resource-provider). SDKs SHOULD provide a way to override this resource.
+By default, the published `resource` MUST be populated from the `Resource` produced by the SDK's [Resource Provider](../resource/sdk.md#resource-provider). SDKs SHOULD provide a way to override this resource.
 
 ## Interaction with Existing Functionality
 
