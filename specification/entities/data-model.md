@@ -190,12 +190,6 @@ Only the producer of an entity knows how it generated that entity's ID. A
 component that detects a scoping entity adds its own entity to the Resource and
 leaves the scoped entity unchanged.
 
-> [!NOTE]
-> This keeps both fields independent of the order in which entities are added to
-> a Resource, and of which other entities happen to be present. Adding a scoping
-> entity later completes an entity's Global Identity without modifying that
-> entity.
-
 OpenTelemetry Semantic Conventions MUST declare the ID Scope of every defined
 entity type, and for a `local` scope the Scope Entity Types it can have. There
 MAY be more than one: a `process` is scoped by a `host` in one deployment and by
@@ -276,14 +270,6 @@ identified by `k8s.namespace.name`, which is unique only within a cluster, and
 the Kubernetes API exposes no cluster identity, so a receiver watching
 Kubernetes objects can only report the namespace. A resource detector that knows
 the cluster completes the chain by adding `k8s.cluster`.
-
-> [!NOTE]
-> A producer cannot always tell which kind of entity scopes an ID. A `process`
-> identified by `process.pid` is unique within a PID namespace, and a producer
-> that did not mount the procfs it reads cannot always tell which namespace that
-> is. Leaving the ID Scope `unspecified` is the right outcome: the entity remains
-> usable within its Resource, and no consumer is misled into treating a scoped ID
-> as globally unique.
 
 ## Merging of Entities
 
