@@ -352,9 +352,11 @@ LogRecord:
   Attributes:
     entity.type: service.instance
     entity.id:
-      service.name: payment-service
-      service.namespace: prod
       service.instance.id: payment-service-prod-abc123
+    entity.id_scope.kind: local
+    entity.id_scope.entity_type: service
+    entity.id_scope.entity_id:
+      service.name: payment-service
     entity.description:
       service.version: "2.3.1"
     entity.report.interval: 300
@@ -368,10 +370,12 @@ LogRecord:
         entity.type: service
         entity.id:
           service.name: payment-service
+        entity.id_scope.entity_id:
           service.namespace: prod
 ```
 
-The `service` entity represents the logical service. It is also emitted by the OTel SDK
+The `service` entity represents the logical service. Its `service.name` is unique within a
+`service.namespace`, which is a separate entity. Both are also emitted by the OTel SDK
 alongside the `service.instance` entity event.
 
 ```
@@ -385,6 +389,23 @@ LogRecord:
     entity.type: service
     entity.id:
       service.name: payment-service
+    entity.id_scope.kind: local
+    entity.id_scope.entity_type: service.namespace
+    entity.id_scope.entity_id:
+      service.namespace: prod
+    entity.report.interval: 300
+```
+
+```
+LogRecord:
+  Timestamp: 2026-01-12T11:00:00.000000000Z
+  EventName: entity.state
+  Resource:
+    host.id: host-abc-123
+    host.name: prod-host-01
+  Attributes:
+    entity.type: service.namespace
+    entity.id:
       service.namespace: prod
     entity.report.interval: 300
 ```
