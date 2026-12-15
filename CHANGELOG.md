@@ -37,8 +37,6 @@ release.
 
 ## v1.64.0 (2026-12-15)
 
-### Context
-
 ### Traces
 
 - Clarify OpenTelemetry TraceState handling (`ot` key, `th` and `rv` ABNF,
@@ -61,16 +59,6 @@ release.
 - Mark metric `Start timestamps` specification as stable.
   ([#5390](https://github.com/open-telemetry/opentelemetry-specification/pull/5390))
 
-### Logs
-
-### Baggage
-
-### Profiles
-
-### Resource
-
-### Entities
-
 ### Common
 
 - Clarify SDK maintenance during API long-term support.
@@ -81,8 +69,6 @@ release.
   "Mapping Arbitrary Data to OTLP AnyValue".
   ([#5429](https://github.com/open-telemetry/opentelemetry-specification/pull/5429))
 
-### OpenTelemetry Protocol
-
 ### Compatibility
 
 - Stabilize the OpenTelemetry Exponential Histogram to Prometheus Native Histogram
@@ -91,8 +77,6 @@ release.
 - Specify how to resolve conflicting `target` info metrics when multiple
   resources map to the same `job` and `instance` labels.
   ([#5408](https://github.com/open-telemetry/opentelemetry-specification/pull/5408))
-
-### SDK Configuration
 
 ### Supplementary Guidelines
 
