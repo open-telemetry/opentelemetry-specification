@@ -9,15 +9,93 @@ release.
 
 ### Context
 
-- Mark "Environment Variables as Context Propagation Carriers" as Stable.
-  ([#5040](https://github.com/open-telemetry/opentelemetry-specification/issues/5040))
-
 ### Traces
 
 - Clarify `CompositeSampler` `TraceState` and `DROP` attribute handling,
   document `ComposableSampler.GetDescription`, and add `ComposableSampler`
   concurrency requirements.
   ([#5454](https://github.com/open-telemetry/opentelemetry-specification/pull/5454))
+- Clarify OpenTelemetry TraceState handling (`ot` key, `th` and `rv` ABNF,
+  trailing-zero encoding, representable threshold range, and empty `ot` entry
+  deletion).
+  ([#5446](https://github.com/open-telemetry/opentelemetry-specification/pull/5446))
+- Add Development span `Type` field to the traces data model.
+  ([#5433](https://github.com/open-telemetry/opentelemetry-specification/pull/5433))
+- BREAKING: Remove the deprecated Zipkin exporter specification, including the
+  span transformation rules and SDK environment variable settings.
+  See the [Zipkin exporter migration guide](https://opentelemetry.io/blog/2025/deprecating-zipkin-exporters/).
+  ([#5514](https://github.com/open-telemetry/opentelemetry-specification/pull/5514))
+
+### Metrics
+
+- Clarify that in `composable` View matching mode, View `attribute_keys` filters
+  replace the Instrument's `Attributes` advisory parameter rather than combining
+  with it via logical AND.
+  ([#5414](https://github.com/open-telemetry/opentelemetry-specification/pull/5414))
+- Mark metric `Start timestamps` specification as stable.
+  ([#5390](https://github.com/open-telemetry/opentelemetry-specification/pull/5390))
+
+### Logs
+
+### Baggage
+
+### Profiles
+
+### Resource
+
+### Entities
+
+### Common
+
+- Mark reserved attributes in semantic conventions as Stable.
+  ([#5434](https://github.com/open-telemetry/opentelemetry-specification/pull/5434))
+- Specify mapping of boolean values to `AnyValue`'s `bool_value` field in
+  "Mapping Arbitrary Data to OTLP AnyValue".
+  ([#5429](https://github.com/open-telemetry/opentelemetry-specification/pull/5429))
+
+### OpenTelemetry Protocol
+
+### Compatibility
+
+- Stabilize the Pull Metric Exporter section of the Prometheus Metrics Exporter
+  specification.
+  ([#5413](https://github.com/open-telemetry/opentelemetry-specification/pull/5413))
+- Remove `url.scheme` from Prometheus scraped-metric resource attributes,
+  downgrade `server.address` and `server.port` from `SHOULD` to `MAY`
+  (clarifying `server.port` as an integer), and scope the data-point-attribute
+  exclusion to scrape-derived attributes.
+  ([#5475](https://github.com/open-telemetry/opentelemetry-specification/pull/5475))
+- Stabilize the OpenTelemetry Exponential Histogram to Prometheus Native Histogram
+  with standard (exponential) schema transformation.
+  ([#5272](https://github.com/open-telemetry/opentelemetry-specification/pull/5272))
+- Specify how to resolve conflicting `target` info metrics when multiple
+  resources map to the same `job` and `instance` labels.
+  ([#5408](https://github.com/open-telemetry/opentelemetry-specification/pull/5408))
+
+### SDK Configuration
+
+### Supplementary Guidelines
+
+- Add compliance matrix entries for injectable distributions and their injection mechanism contracts.
+  ([#5437](https://github.com/open-telemetry/opentelemetry-specification/pull/5437))
+
+### OTEPs
+
+- Add zstd as a specified OTLP compression codec.
+  ([#5321](https://github.com/open-telemetry/opentelemetry-specification/pull/5321))
+
+## v1.63.0 (2026-11-23)
+
+### Context
+
+- Mark "Environment Variables as Context Propagation Carriers" as Stable.
+  ([#5389](https://github.com/open-telemetry/opentelemetry-specification/pull/5389))
+
+### Traces
+
+- Clarify `ComposableRuleBased` predicate arguments, evaluation order, and
+  no-match fallback behavior.
+  ([#5456](https://github.com/open-telemetry/opentelemetry-specification/pull/5456))
 - Add the traces data model.
   ([#5238](https://github.com/open-telemetry/opentelemetry-specification/pull/5238))
 - Allow an exception to the finite upper bound for exporter `Export` calls only
@@ -49,20 +127,16 @@ release.
   attribute and describe its availability.
   ([#5363](https://github.com/open-telemetry/opentelemetry-specification/pull/5363))
 
-### Baggage
-
-### Profiles
-
-### Resource
-
-### Entities
-
 ### Common
 
-### OpenTelemetry Protocol
+- Define optional application-provided names for SDK components.
+  ([#5300](https://github.com/open-telemetry/opentelemetry-specification/pull/5300))
 
 ### Compatibility
 
+- Fix the OpenTelemetry Histogram to Prometheus Histogram transformation to include
+  the case of unset `Sum` field.
+  ([#5274](https://github.com/open-telemetry/opentelemetry-specification/pull/5274))
 - Fix missing handling of optional Sum in the OpenTelemetry Histogram to Prometheus
   Histogram transformation.
   ([#5271](https://github.com/open-telemetry/opentelemetry-specification/pull/5271))
@@ -101,15 +175,10 @@ release.
   the foundation of the technical contract for the OpenTelemetry Injector,
   System Packages and the OpenTelemetry Operator.
   ([#5308](https://github.com/open-telemetry/opentelemetry-specification/pull/5308))
-
-### OTEPs
-
 - Explicitly permit tightening runtime or dependency version requirements to
   address an identified security risk, including risks from loss of security
   maintenance.
   ([#5404](https://github.com/open-telemetry/opentelemetry-specification/pull/5404))
-
-### OTEPs
 
 ## v1.62.0 (2026-10-21)
 
@@ -147,8 +216,6 @@ release.
 
 ### Common
 
-- Define optional application-provided names for SDK components.
-  ([#5300](https://github.com/open-telemetry/opentelemetry-specification/pull/5300))
 - Stabilize Attribute and Attribute Collection representation for non-OTLP.
   ([#5149](https://github.com/open-telemetry/opentelemetry-specification/pull/5149))
 
@@ -165,9 +232,6 @@ release.
   ([#5213](https://github.com/open-telemetry/opentelemetry-specification/pull/5213))
 - Stabilize Prometheus Info metric transformation.
   ([#5211](https://github.com/open-telemetry/opentelemetry-specification/pull/5211))
-- Fix the OpenTelemetry Histogram to Prometheus Histogram transformation to include
-  the case of unset `Sum` field.
-  ([#5274](https://github.com/open-telemetry/opentelemetry-specification/pull/5274))
 
 ### SDK Configuration
 

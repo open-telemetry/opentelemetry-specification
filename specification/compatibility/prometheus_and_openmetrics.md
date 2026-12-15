@@ -410,6 +410,7 @@ In addition to the attributes described below, the
  info metric is used to supply additional resource attributes. If present,
 the `target` info metric MUST be dropped from the batch of metrics, and all labels
 except `job`, `instance` and `__name__` from the `target` info metric MUST be
+converted to resource attributes attached to all other metrics which share the
 same `job` and `instance` as the `target` info metric and are part of the same
 scrape, or of the same request when receiving metrics over Remote Write. Such
 resource attributes MAY be added to metrics from future requests that share the
@@ -447,14 +448,15 @@ and `instance` has a `service.instance.id` label, the `service.instance.id`
 attribute of the resource created for that pair MUST be set to that label's
 value. Otherwise, it MUST be set to the value of the `instance` label.
 
-The following attributes SHOULD be associated with scraped metrics as resource
-attributes, and MUST NOT be added as metric attributes:
+The following attributes MAY be derived from the scrape target and added as
+resource attributes; these derived attributes MUST NOT be added as data point
+attributes (labels already present on a scraped metric are still copied per
+[Metric Labels](#metric-labels)):
 
 | OTLP Resource Attribute | Description |
 | ----------------------- | ----------- |
-| `server.address` | The `<host>` portion of the `__address__` label of the scrape target after relabeling, unless it is localhost, a loopback address, or an unspecified address |
-| `server.port` | The `<port>` portion of the `__address__` label of the scrape target after relabeling, if present |
-| `url.scheme` | `http` or `https` from the `__scheme__` label of the scrape target after relabeling |
+| [`server.address`](https://github.com/open-telemetry/semantic-conventions/blob/main/docs/registry/server/README.md#server.address) | The `<host>` portion of the `__address__` label of the scrape target after relabeling, as a string, unless it is localhost, a loopback address, or an unspecified address |
+| [`server.port`](https://github.com/open-telemetry/semantic-conventions/blob/main/docs/registry/server/README.md#server.port) | The `<port>` portion of the `__address__` label of the scrape target after relabeling, as an integer, if present and a valid port number (1-65535) |
 
 Further attributes (such as from K8s service discovery metadata labels) MAY be
 added to the resource attributes.
@@ -688,7 +690,7 @@ When converting to a Prometheus NHCB, only a single NHCB metric MUST be created:
 
 ### Exponential Histograms
 
-**Status**: [Development](../document-status.md)
+**Status**: [Stable](../document-status.md)
 
 An [OpenTelemetry Exponential Histogram](../metrics/data-model.md#exponentialhistogram)
 with a cumulative aggregation temporality MUST be converted to a Prometheus
@@ -862,8 +864,13 @@ All resource attributes SHOULD be converted to a
 [target](https://github.com/prometheus/OpenMetrics/blob/v1.0.0/specification/OpenMetrics.md#supporting-target-metadata-in-both-push-based-and-pull-based-systems)
 info metric, or MUST be dropped. The `target` metric is an info-typed metric
 whose labels MUST include the resource attributes, and MUST NOT include any
-other labels except `job` and `instance`.  There MUST be at most one
-`target` info metric exported for each unique combination of `job` and `instance`.
+other labels except `job` and `instance`. Within a single Prometheus scrape or
+OTLP batch, there MUST be at most one `target` info metric exported for each
+unique combination of `job` and `instance`: if multiple resources map to the
+same `job` and `instance`, converters MUST keep the `target` info metric for the
+resource with the most recent metric timestamp (or the last-seen resource if
+timestamps are equal). Stateless push converters are only expected to enforce
+this per batch.
 
 If info-typed metric families are not yet supported by the language Prometheus client library, a gauge-typed metric family named `target_info` with a constant value of 1 MUST be used instead.
 
