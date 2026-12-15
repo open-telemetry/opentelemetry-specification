@@ -938,10 +938,13 @@ Bridge.
 ### Instrumentation Scope
 
 The bridge MUST populate the
-[InstrumentationScope](../common/instrumentation-scope.md) according to
-[Instrumentation Scope](#instrumentation-scope), using an instrumentation scope
-name and version that identifies the Prometheus Bridge when `otel_scope_*`
-labels are not present.
+[InstrumentationScope](../common/instrumentation-scope.md) according to the
+[Instrumentation Scope](#instrumentation-scope) rules in
+[Prometheus Metric points to OTLP](#prometheus-metric-points-to-otlp), which
+drop `otel_scope_*` labels from metric points and use them to populate scope
+information (name, version, schema URL, and attributes). When no `otel_scope_*`
+labels are present, the bridge MUST use an instrumentation scope name and
+version that identifies the Prometheus Bridge.
 
 ### Usage
 
