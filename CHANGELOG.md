@@ -53,6 +53,9 @@ release.
 
 ### Compatibility
 
+- Specify OpenMetrics Canonical Numbers formatting for Prometheus histogram `le`
+  and summary `quantile` label values.
+  ([#5501](https://github.com/open-telemetry/opentelemetry-specification/pull/5501))
 - Stabilize the Pull Metric Exporter section of the Prometheus Metrics Exporter
   specification.
   ([#5413](https://github.com/open-telemetry/opentelemetry-specification/pull/5413))
