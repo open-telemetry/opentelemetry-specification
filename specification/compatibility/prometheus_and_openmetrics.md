@@ -454,8 +454,8 @@ attributes (labels already present on a scraped metric are still copied per
 
 | OTLP Resource Attribute | Description |
 | ----------------------- | ----------- |
-| [`server.address`](https://github.com/open-telemetry/semantic-conventions/blob/main/docs/registry/attributes/server.md#server-address) | The `<host>` portion of the `__address__` label of the scrape target after relabeling, as a string, unless it is localhost, a loopback address, or an unspecified address |
-| [`server.port`](https://github.com/open-telemetry/semantic-conventions/blob/main/docs/registry/attributes/server.md#server-port) | The `<port>` portion of the `__address__` label of the scrape target after relabeling, as an integer, if present and a valid port number (1-65535) |
+| [`server.address`](https://github.com/open-telemetry/semantic-conventions/blob/main/docs/registry/server/README.md#server.address) | The `<host>` portion of the `__address__` label of the scrape target after relabeling, as a string, unless it is localhost, a loopback address, or an unspecified address |
+| [`server.port`](https://github.com/open-telemetry/semantic-conventions/blob/main/docs/registry/server/README.md#server.port) | The `<port>` portion of the `__address__` label of the scrape target after relabeling, as an integer, if present and a valid port number (1-65535) |
 
 Further attributes (such as from K8s service discovery metadata labels) MAY be
 added to the resource attributes.
