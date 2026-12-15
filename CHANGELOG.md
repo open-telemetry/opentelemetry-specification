@@ -11,10 +11,21 @@ release.
 
 ### Traces
 
+- Clarify OpenTelemetry TraceState handling (`ot` key, `th` and `rv` ABNF,
+  trailing-zero encoding, representable threshold range, and empty `ot` entry
+  deletion).
+  ([#5446](https://github.com/open-telemetry/opentelemetry-specification/pull/5446))
 - Add Development span `Type` field to the traces data model.
   ([#5433](https://github.com/open-telemetry/opentelemetry-specification/pull/5433))
 
 ### Metrics
+
+- Clarify that in `composable` View matching mode, View `attribute_keys` filters
+  replace the Instrument's `Attributes` advisory parameter rather than combining
+  with it via logical AND.
+  ([#5414](https://github.com/open-telemetry/opentelemetry-specification/pull/5414))
+- Mark metric `Start timestamps` specification as stable.
+  ([#5390](https://github.com/open-telemetry/opentelemetry-specification/pull/5390))
 
 ### Logs
 
@@ -30,6 +41,9 @@ release.
 
 - Mark reserved attributes in semantic conventions as Stable.
   ([#5434](https://github.com/open-telemetry/opentelemetry-specification/pull/5434))
+- Specify mapping of boolean values to `AnyValue`'s `bool_value` field in
+  "Mapping Arbitrary Data to OTLP AnyValue".
+  ([#5429](https://github.com/open-telemetry/opentelemetry-specification/pull/5429))
 
 ### OpenTelemetry Protocol
 
@@ -42,6 +56,9 @@ release.
   versus aggregated exporters and OTLP converters, empty `service.*` and
   `job`/`instance` handling, and non-string attribute value conversion.
   ([#5465](https://github.com/open-telemetry/opentelemetry-specification/pull/5465))
+- Specify how to resolve conflicting `target` info metrics when multiple
+  resources map to the same `job` and `instance` labels.
+  ([#5408](https://github.com/open-telemetry/opentelemetry-specification/pull/5408))
 
 ### SDK Configuration
 

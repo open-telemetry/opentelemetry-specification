@@ -42,8 +42,8 @@ instrumentation (including in third-party libraries) non-breaking.
 
 Starting with a deployment of the OC agent, using the OC protocol, migrate by:
 
-1. Deploy the OpenTelemetry collector with OpenCensus and OTLP receivers and equivalent processors and exporters.
-2. **breaking**: For each workload sending the OC protocol, change to sending to the OpenTelemetry collector's OpenCensus receiver.
+1. Deploy the OpenTelemetry Collector with OpenCensus and OTLP receivers and equivalent processors and exporters.
+2. **breaking**: For each workload sending the OC protocol, change to sending to the OpenTelemetry Collector's OpenCensus receiver.
 3. Remove the deployment of the OC Agent.
 4. For each workload, migrate the application from OpenCensus to OpenTelemetry, following the guidance below, and use the OTLP exporter.
 
@@ -108,7 +108,7 @@ simultaneously in a running service, in order to ease migration from the former
 to the latter.  It is expected that application owners will begin the migration
 process towards OpenTelemetry via the shim and adding new telemetry information
 via OpenTelemetry.  Slowly, libraries and integrations will also migrate
-towards opentelemetry until the shim is no longer necessary.
+towards OpenTelemetry until the shim is no longer necessary.
 
 For example, an application may have traces today of the following variety:
 
@@ -137,7 +137,7 @@ Next, the application can update its own instrumentation in a piecemeal fashion:
       |--  Application -> Using OpenTelemetry to generate a sub Trace B-- |
 ```
 
-> This layer of Otel -> OpenCensus -> Otel tracing can be thought of as the
+> This layer of OTel -> OpenCensus -> OTel tracing can be thought of as the
 > "OpenTelemetry sandwich" problem, and is the key motivating factor for
 > this specification.
 
