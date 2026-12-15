@@ -804,9 +804,12 @@ naming conventions encourage metric names to match the following regular express
 `[a-zA-Z_]([a-zA-Z0-9_])*`. Discouraged characters SHOULD be replaced with the
 `_` character. Multiple consecutive `_` characters SHOULD be replaced with a
 single `_` character. This conversion, or other labels (e.g. `otel_scope_name`)
-added by this specification, may cause different OpenTelemetry keys to map to
-the same Prometheus key. In such cases, the values MUST be concatenated together,
-separated by `;`, and ordered by the lexicographical order of the original keys.
+added by this specification, can cause different OpenTelemetry keys to map to
+the same Prometheus key. In such cases, the values MUST be concatenated
+together, separated by `;`, and ordered by the lexicographical order of the
+original keys. As an exception, copied resource attributes colliding with labels
+from other sources MUST NOT be concatenated across sources; see
+[Resource Attributes](#resource-attributes-1) for precedence rules.
 
 ### Exemplar Conversion
 
@@ -835,8 +838,15 @@ In Prometheus exporters, an OpenTelemetry Resource SHOULD be converted to
 a [`target` info metric](https://github.com/prometheus/OpenMetrics/blob/v1.0.0/specification/OpenMetrics.md#supporting-target-metadata-in-both-push-based-and-pull-based-systems)
 if the resource is not [empty](../resource/sdk.md#the-empty-resource).
 The Resource attributes MAY be copied to labels of exported metric families
-if required by the exporter configuration, or MUST be dropped. The `target`
-info metric MUST be an info-typed
+if required by the exporter configuration, or MUST be dropped. When copied,
+resource attributes MUST follow the label-name conversion and within-collection
+collision rules in [`Metric Attributes`](#metric-attributes); metric data point
+attributes and specification-added labels (such as derived `job`, `instance`, or
+`otel_scope_*`) MUST NOT be overwritten, concatenated with, or duplicated by a
+copied resource attribute that maps to the same Prometheus label name, and the
+colliding resource attribute MUST NOT be added to the metric data point (empty
+converted values MAY be treated as absent).
+The `target` info metric MUST be an info-typed
 metric whose labels MUST include the resource attributes, and MUST NOT include
 any other labels.
 
