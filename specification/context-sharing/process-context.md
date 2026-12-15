@@ -1,6 +1,6 @@
 # Process Context Sharing
 
-**Status**: [Alpha](../document-status.md)
+**Status**: [Development](../document-status.md)
 
 <details>
 <summary>Table of Contents</summary>
@@ -186,7 +186,7 @@ When attributes change, publishers MUST follow these steps to update the process
 
 ## SDK Configuration
 
-SDKs MUST provide a way to enable and disable Process Context Sharing. While at Alpha status, it SHOULD default to disabled, whether configured using environment variables or [declarative configuration](../configuration/README.md#declarative-configuration). Where publication is unsupported (e.g. non-Linux), the SDK MUST treat it as a no-op.
+SDKs MUST provide a way to enable and disable Process Context Sharing. While at Development status, it SHOULD default to disabled, whether configured using environment variables or [declarative configuration](../configuration/README.md#declarative-configuration). Where publication is unsupported (e.g. non-Linux), the SDK MUST treat it as a no-op.
 
 | Name                                        | Description                                | Default | Type    |
 |---------------------------------------------|--------------------------------------------|---------|---------|

@@ -6,8 +6,6 @@ path_base_for_github_subdir:
 
 # Context Sharing
 
-**Status**: [Alpha](../document-status.md)
-
 ## Overview
 
 Context Sharing defines mechanisms for making OpenTelemetry context available to out-of-process readers running on the same host.

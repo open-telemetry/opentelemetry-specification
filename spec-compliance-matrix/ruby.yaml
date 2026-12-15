@@ -456,7 +456,7 @@ sections:
   - name: Context Sharing
     features:
       - name: '[Process Context Sharing](specification/context-sharing/process-context.md)'
-        status: '?'
+        status: '-'
   - name: Environment Variables
     features:
       - name: OTEL_SDK_DISABLED
@@ -522,7 +522,7 @@ sections:
       - name: OTEL_CONFIG_FILE
         status: '?'
       - name: OTEL_EXPERIMENTAL_PROCESS_CONTEXT_ENABLED
-        status: '?'
+        status: '-'
   - name: Declarative configuration
     features:
       - name: '`Parse` a configuration file'
