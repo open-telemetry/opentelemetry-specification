@@ -308,7 +308,6 @@ sections:
       - name: OTEL_BSP_*
       - name: OTEL_BLRP_*
       - name: OTEL_EXPORTER_OTLP_*
-      - name: OTEL_EXPORTER_ZIPKIN_*
       - name: OTEL_TRACES_EXPORTER
       - name: OTEL_METRICS_EXPORTER
       - name: OTEL_LOGS_EXPORTER
@@ -394,26 +393,6 @@ sections:
             optional: true
           - name: Metric Exporter configurable temporality preference
           - name: Metric Exporter configurable default aggregation
-      - heading: '**[Zipkin](specification/trace/sdk_exporters/zipkin.md)**'
-        features:
-          - name: Zipkin V1 JSON
-            optional: true
-          - name: Zipkin V1 Thrift
-            optional: true
-          - name: Zipkin V2 JSON
-            optional: true
-          - name: Zipkin V2 Protobuf
-            optional: true
-          - name: Service name mapping
-          - name: SpanKind mapping
-          - name: InstrumentationLibrary mapping
-          - name: InstrumentationScope mapping
-          - name: Boolean attributes
-          - name: Array attributes
-          - name: Status mapping
-          - name: Error Status mapping
-          - name: Event attributes mapping to Annotations
-          - name: Integer microseconds in timestamps
       - heading: '**Prometheus**'
         features:
           - name: '[Metadata Deduplication](specification/compatibility/prometheus_and_openmetrics.md#metric-metadata-1)'
