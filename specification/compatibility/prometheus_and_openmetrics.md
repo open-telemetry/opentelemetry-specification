@@ -403,7 +403,31 @@ attributes are needed to ensure Prometheus exporters can disambiguate metrics
 using [`job` and `instance` labels](https://prometheus.io/docs/concepts/jobs_instances/)
 as [described below](#resource-attributes-1), therefore this specification
 aims to ensure that `service.name` and `service.instance.id` are defined
-whenever `job` and `instance` are available.
+whenever `job` and `instance` are available, unless derivation is disabled as
+described below.
+
+Translators SHOULD provide a configuration option, referred to below as scrape
+target pair storage, to store the `job` and `instance` labels of each Resource
+as the `prometheus.job` and `prometheus.instance` Resource attributes. Scrape
+target pair storage MUST be disabled by default. `prometheus.job` and
+`prometheus.instance` are working names pending registration in OpenTelemetry
+Semantic Conventions.
+
+When scrape target pair storage is enabled, translators MUST store a non-empty
+`job` label as the `prometheus.job` attribute and a non-empty `instance` label
+as the `prometheus.instance` attribute, once on the Resource, and MUST NOT add
+them as data point attributes. The attribute values are the final `job` and
+`instance` label values, as defined for [scraping](#scraping-metrics-pull) and
+[Remote Write](#remote-write-metrics-push) below. An empty label is not stored,
+so a Remote Write Resource with an empty `instance` label gets only
+`prometheus.job`.
+
+Translators that support scrape target pair storage MUST provide a
+configuration option to disable deriving `service.name` and
+`service.instance.id` from `job` and `instance` as described below, which then
+leaves missing `service.*` attributes unset. The option MUST be disabled by
+default. Enabling the option while scrape target pair storage is disabled MUST
+be rejected as invalid configuration.
 
 In addition to the attributes described below, the
 [`target`](https://github.com/prometheus/OpenMetrics/blob/v1.0.0/specification/OpenMetrics.md#supporting-target-metadata-in-both-push-based-and-pull-based-systems)
@@ -416,11 +440,69 @@ scrape, or of the same request when receiving metrics over Remote Write. Such
 resource attributes MAY be added to metrics from future requests that share the
 same `job` and `instance` as the `target` info metric.
 
+A `target` info series is the OpenMetrics `target` Info metric family or a
+scalar series named exactly `target_info`; distinct names such as
+`target_info_total` remain ordinary metrics. Translators MUST use the newest
+sample of each `target` info series in the scrape or Remote Write request. A
+series is valid when its type is Info, Gauge, unknown, or unset, and its newest
+sample is either a stale marker or has the value `1`. If several samples share
+the newest timestamp, the series is valid only when they are all stale markers
+or all have the value `1`. A valid series is active unless its newest sample is
+a stale marker, and only active series contribute Resource attributes. Invalid
+series, such as Histogram or Counter types or a value other than `1`, MUST NOT
+contribute Resource attributes and SHOULD be reported as a warning per
+[error handling guidelines](../error-handling.md); valid sibling series still
+apply.
+
+When several active `target` info series share a `(job, instance)` pair,
+translators MUST retain an attribute only when all of them agree on its
+presence and value; conflicting attributes MUST be omitted and SHOULD be
+reported per [error handling guidelines](../error-handling.md). For Remote
+Write, the contributors for a pair are the active series in the current request
+or, if the request has none for that pair, the
+[cached contributors](#remote-write-metrics-push).
+
 Labels from the `target` info metric take precedence over all derived resource
 attributes below.
 
 By default, label keys and values of the `target` info metric MUST NOT be
 altered (such as replacing `_` with `.` characters in keys).
+
+When scrape target pair storage is enabled, translators MUST decode the
+`target` info keys that encode `service.name`, `service.namespace`,
+`service.instance.id`, `prometheus.job`, and `prometheus.instance` if the
+scrape negotiated a reversible
+[Prometheus escaping scheme](https://prometheus.io/docs/instrumenting/escaping_schemes/)
+(`dots` or `values`), or if the Remote Write receiver is configured with one.
+For example, `service_dot_name` (`dots`) and `U__service_2e_name` (`values`)
+both decode to `service.name`. Other keys, such as `service_name` and
+`service__name`, stay unchanged. Configuring an escaping scheme on a Remote
+Write receiver while scrape target pair storage is disabled MUST be rejected
+as invalid configuration.
+
+If several labels on one `target` info series decode to the same key, equal
+values collapse into one attribute. If the values differ, translators MUST
+omit the attribute and SHOULD report a warning.
+
+When scrape target pair storage is enabled, translators MUST also exclude
+`prometheus.job` and `prometheus.instance` (after decoding) when converting
+`target` info labels to Resource attributes, so `target` info metadata cannot
+overwrite the stored scrape coordinates.
+
+When a translator emits `EntityRef` entries:
+
+- When a target declares `service.name`, `service.namespace`, or
+  `service.instance.id` on `target` info, translators SHOULD emit the matching
+  [service entities](https://opentelemetry.io/docs/specs/semconv/registry/entities/service/):
+  `service` with `id_keys: [service.name]`, `service.instance` with
+  `id_keys: [service.instance.id]`, and `service.namespace` with
+  `id_keys: [service.namespace]`.
+- When `prometheus.job` or `prometheus.instance` is stored, translators
+  SHOULD reference it through the `description_keys` of the most specific of
+  these entities only, per
+  [Placement of Shared Descriptive Attributes](../entities/data-model.md#placement-of-shared-descriptive-attributes).
+- Default-derived `service.name` and `service.instance.id` values MUST NOT
+  cause `EntityRef` emission.
 
 #### Scraping metrics (pull)
 
@@ -441,12 +523,13 @@ If either label is still missing or empty, the scrape MUST fail.
 For each `job` and `instance` pair, if the `target` info metric with that `job`
 and `instance` has a `service.name` label, the `service.name` attribute of the
 resource created for that pair MUST be set to that label's value. Otherwise, it
-MUST be set to the value of the `job` label.
+MUST be set to the value of the `job` label unless derivation is disabled.
 
 For each `job` and `instance` pair, if the `target` info metric with that `job`
 and `instance` has a `service.instance.id` label, the `service.instance.id`
 attribute of the resource created for that pair MUST be set to that label's
-value. Otherwise, it MUST be set to the value of the `instance` label.
+value. Otherwise, it MUST be set to the value of the `instance` label unless
+derivation is disabled.
 
 The following attributes SHOULD be associated with scraped metrics as resource
 attributes, and MUST NOT be added as metric attributes:
@@ -478,13 +561,27 @@ precedence over attributes from an earlier request.
 For each `job` and `instance` pair, if the `target` info metric with that `job`
 and `instance` has a `service.name` label, the `service.name` attribute of the
 resource created for that pair MUST be set to that label's value. Otherwise, if
-`job` is not the empty string, it MUST be set to the value of the `job` label.
+`job` is not the empty string, it MUST be set to the value of the `job` label
+unless derivation is disabled.
 
 For each `job` and `instance` pair, if the `target` info metric with that `job`
 and `instance` has a `service.instance.id` label, the `service.instance.id`
 attribute of the resource created for that pair MUST be set to that label's
 value. Otherwise, if `instance` is not the empty string, it MUST be set to the
-value of the `instance` label.
+value of the `instance` label unless derivation is disabled.
+
+A request containing only `target` info MAY update the cached state. When
+caching across requests:
+
+- The cached contributors for a `(job, instance)` pair MUST be replaced by the
+  current request's active series for that pair only when the request's newest
+  active sample for the pair is not older than the newest cached sample for
+  the pair. Stale markers do not count toward this comparison.
+- A newer [stale](https://github.com/prometheus/prometheus/blob/main/model/value/value.go)
+  sample for a `target` info label set MUST retire that cached contributor.
+- Older samples MUST NOT resurrect retired or replaced state.
+- If a cached entry is evicted or reset, receivers MUST NOT serve a partial
+  attribute subset for that `(job, instance)` pair.
 
 ## OTLP Metric points to Prometheus
 
@@ -807,6 +904,11 @@ single `_` character. This conversion, or other labels (e.g. `otel_scope_name`)
 added by this specification, may cause different OpenTelemetry keys to map to
 the same Prometheus key. In such cases, the values MUST be concatenated together,
 separated by `;`, and ordered by the lexicographical order of the original keys.
+Non-empty `job` and `instance` labels that this specification adds to identify
+the Resource (see [Resource Attributes](#resource-attributes-1)) are an
+exception: they MUST take precedence over colliding attributes, and colliding
+values MUST NOT be concatenated into them. An empty `job` or `instance` label
+is equivalent to an absent label and therefore does not collide.
 
 ### Exemplar Conversion
 
@@ -840,7 +942,8 @@ info metric MUST be an info-typed
 metric whose labels MUST include the resource attributes, and MUST NOT include
 any other labels.
 
-In the Collector's Prometheus exporters, it is
+In the Collector's Prometheus exporters and Prometheus OTLP ingestion
+endpoints, it is
 possible for metrics from multiple targets to be sent together, so targets must
 be disambiguated from one another. However, the Prometheus exposition format
 and [remote-write](https://github.com/Prometheus/Prometheus/blob/main/prompb/remote.proto)
@@ -853,11 +956,43 @@ semantic conventions, the `service.name`, `service.namespace`, and
 `service.instance.id` triplet is
 [required to be unique](https://github.com/open-telemetry/semantic-conventions/blob/main/docs/resource/README.md#service),
 which makes them good candidates to use to construct `job` and `instance`. In
-the collector Prometheus exporters, the `service.name` and `service.namespace`
+the collector Prometheus exporters and Prometheus OTLP ingestion endpoints,
+the `service.name` and `service.namespace`
 attributes MUST be combined as `<service.namespace>/<service.name>`, or
 `<service.name>` if namespace is empty, to form the `job` metric label.  The
 `service.instance.id` attribute, if present, MUST be converted to the
 `instance` label; otherwise, `instance` should be added with an empty value.
+
+Only non-empty string values of `service.name`, `service.namespace`, and
+`service.instance.id` are used to form `job` and `instance`. If `service.name`
+is absent or empty (including when only `service.namespace` is set), `job`
+SHOULD be set to the empty string. Non-string values for `service.name`,
+`service.namespace`, or `service.instance.id` MUST NOT be treated as valid
+declarations for `job`/`instance` selection; translators MUST retain them as
+stringified ordinary `target` info labels and SHOULD report a warning. When any
+of these attributes is a non-empty string, translators MUST NOT fill a missing
+`job` or `instance` from `prometheus.job` or `prometheus.instance`.
+
+If none of `service.name`, `service.namespace`, and `service.instance.id` is a
+non-empty string, translators MUST instead use a `prometheus.job` that is a
+non-empty string verbatim as `job`, and a `prometheus.instance` that is a
+non-empty string verbatim as `instance`, on every produced Prometheus metric and
+on `target` info. If only one of them is such a string, the other label is
+empty. The consumed `prometheus.job` and `prometheus.instance` attributes MUST
+NOT also be emitted as additional metadata labels on `target` info. If no
+metadata labels other than `job` and `instance` would remain on `target` info
+(for example, an undeclared target carrying only `prometheus.job` and
+`prometheus.instance`), translators MAY omit the `target` info metric. If none
+of these `service.*` attributes is a non-empty string and the Resource has a
+non-string `prometheus.job` or `prometheus.instance`, translators SHOULD report
+a warning.
+
+Translators SHOULD report invalid `EntityRef` entries, such as an entry with an
+empty type, no `id_keys`, or a referenced key that is missing from the
+Resource, per [error handling guidelines](../error-handling.md). Until this
+specification defines how to synthesize `job` and `instance` from entities,
+translators MUST select `job` and `instance` as described here, as if the
+Resource had no `EntityRef` entries.
 
 All resource attributes SHOULD be converted to a
 [target](https://github.com/prometheus/OpenMetrics/blob/v1.0.0/specification/OpenMetrics.md#supporting-target-metadata-in-both-push-based-and-pull-based-systems)
@@ -866,7 +1001,14 @@ whose labels MUST include the resource attributes, and MUST NOT include any
 other labels except `job` and `instance`.  There MUST be at most one
 `target` info metric exported for each unique combination of `job` and `instance`.
 
-If info-typed metric families are not yet supported by the language Prometheus client library, a gauge-typed metric family named `target_info` with a constant value of 1 MUST be used instead.
+On `target` info, Resource attributes that collide with a non-empty `job` or
+`instance` label MUST be omitted and SHOULD be reported as a warning. When
+multiple Resources that take `job` and `instance` from `prometheus.job` and
+`prometheus.instance` share the same pair, translators MUST retain other
+Resource attributes on `target` info only when all contributing Resources agree
+on presence and value, omitting conflicting attributes with a warning.
+
+If info-typed metric families are not yet supported by the language Prometheus client library or protocol, a gauge-typed metric family named `target_info` with a constant value of 1 MUST be used instead.
 
 To convert OTLP resource attributes to Prometheus labels, string Attribute values are converted directly to labels, and non-string Attribute values MUST be converted to string attributes following the [attribute specification](../common/README.md#attribute).
 
