@@ -226,7 +226,10 @@ The term **adjusted count** refers to the mathematical inverse
 (reciprocal) of the sampling probability, the expected number of times
 an item should be counted, for it to be representative of the
 population. Adjusted counts are useful as an estimate of the number
-of spans there would be without sampling.
+of spans there would be without sampling. A span carrying the
+OpenTelemetry TraceState [`zc`
+sub-key](./tracestate-handling.md#zero-adjusted-count-value-zc) has an
+adjusted count of zero.
 
 The term **span-to-metrics** refers to the use of adjusted count in
 a telemetry system to derive metrics from tracing spans using adjusted
@@ -249,7 +252,7 @@ randomness](./sdk.md#sampling-requirements), which covers potentially
 inserting explicit trace randomness in the Context.
 
 Refer to [TraceState handling](./tracestate-handling.md) for examples
-showing how `th` and `rv` are encoded.
+showing how `th`, `rv`, and `zc` are encoded.
 
 ### General requirements
 
@@ -277,6 +280,12 @@ erase the threshold.
 If randomness was derived from an explicit randomness value, the
 identical `rv` value must be set in the outgoing OpenTelemetry
 TraceState.
+
+As specified in [TraceState
+handling](./tracestate-handling.md#zero-adjusted-count-value-zc),
+sampling stages MUST NOT add a threshold to a span carrying the
+OpenTelemetry TraceState `zc` sub-key, which has an adjusted count of
+zero. Such a stage MAY still drop the span.
 
 ### Parent/Child threshold
 
@@ -494,4 +503,4 @@ maxth = 0x100_0000_0000_0000  # 2^56
 adjCount = maxth / float(maxth - threshold)
 ```
 
-Adjusted count is not defined for spans that were obtained via non-probabilistic sampling (a sampled span with no `th` value).
+Adjusted count is not defined for spans that were obtained via non-probabilistic sampling (a sampled span with no `th` value), except for spans carrying the [`zc` sub-key](./tracestate-handling.md#zero-adjusted-count-value-zc), which have an adjusted count of zero.
