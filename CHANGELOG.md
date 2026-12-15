@@ -41,8 +41,16 @@ release.
 
 ### Traces
 
+- Clarify OpenTelemetry TraceState handling (`ot` key, `th` and `rv` ABNF,
+  trailing-zero encoding, representable threshold range, and empty `ot` entry
+  deletion).
+  ([#5446](https://github.com/open-telemetry/opentelemetry-specification/pull/5446))
 - Add Development span `Type` field to the traces data model.
   ([#5433](https://github.com/open-telemetry/opentelemetry-specification/pull/5433))
+- BREAKING: Remove the deprecated Zipkin exporter specification, including the
+  span transformation rules and SDK environment variable settings.
+  See the [Zipkin exporter migration guide](https://opentelemetry.io/blog/2025/deprecating-zipkin-exporters/).
+  ([#5514](https://github.com/open-telemetry/opentelemetry-specification/pull/5514))
 
 ### Metrics
 
@@ -50,6 +58,8 @@ release.
   replace the Instrument's `Attributes` advisory parameter rather than combining
   with it via logical AND.
   ([#5414](https://github.com/open-telemetry/opentelemetry-specification/pull/5414))
+- Mark metric `Start timestamps` specification as stable.
+  ([#5390](https://github.com/open-telemetry/opentelemetry-specification/pull/5390))
 
 ### Logs
 
@@ -78,6 +88,9 @@ release.
 - Stabilize the OpenTelemetry Exponential Histogram to Prometheus Native Histogram
   with standard (exponential) schema transformation.
   ([#5272](https://github.com/open-telemetry/opentelemetry-specification/pull/5272))
+- Specify how to resolve conflicting `target` info metrics when multiple
+  resources map to the same `job` and `instance` labels.
+  ([#5408](https://github.com/open-telemetry/opentelemetry-specification/pull/5408))
 
 ### SDK Configuration
 

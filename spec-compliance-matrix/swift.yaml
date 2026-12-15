@@ -471,8 +471,6 @@ sections:
         status: '?'
       - name: OTEL_EXPORTER_OTLP_*
         status: '-'
-      - name: OTEL_EXPORTER_ZIPKIN_*
-        status: '-'
       - name: OTEL_TRACES_EXPORTER
         status: '?'
       - name: OTEL_METRICS_EXPORTER
@@ -605,36 +603,6 @@ sections:
             status: '?'
           - name: Metric Exporter configurable default aggregation
             status: '?'
-      - heading: '**[Zipkin](specification/trace/sdk_exporters/zipkin.md)**'
-        features:
-          - name: Zipkin V1 JSON
-            status: '-'
-          - name: Zipkin V1 Thrift
-            status: '-'
-          - name: Zipkin V2 JSON
-            status: '+'
-          - name: Zipkin V2 Protobuf
-            status: '-'
-          - name: Service name mapping
-            status: '+'
-          - name: SpanKind mapping
-            status: '+'
-          - name: InstrumentationLibrary mapping
-            status: '+'
-          - name: InstrumentationScope mapping
-            status: '?'
-          - name: Boolean attributes
-            status: '+'
-          - name: Array attributes
-            status: '+'
-          - name: Status mapping
-            status: '+'
-          - name: Error Status mapping
-            status: '-'
-          - name: Event attributes mapping to Annotations
-            status: '+'
-          - name: Integer microseconds in timestamps
-            status: '+'
       - heading: '**Prometheus**'
         features:
           - name: '[Metadata Deduplication](specification/compatibility/prometheus_and_openmetrics.md#metric-metadata-1)'
