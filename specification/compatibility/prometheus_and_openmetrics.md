@@ -897,8 +897,6 @@ returns the batch.
   distributions.
 * SHOULD NOT require the Prometheus client library to depend on OpenTelemetry at
   runtime.
-* MUST be compatible with push and pull
-  [MetricExporters](../metrics/sdk.md#metricexporter).
 * MUST convert Prometheus metrics to OpenTelemetry metrics according to
   [Prometheus Metric points to OTLP](#prometheus-metric-points-to-otlp), except
   where noted below:
