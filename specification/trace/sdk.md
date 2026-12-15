@@ -691,6 +691,9 @@ The process of constructing the final SamplingResult in response to a call to Sh
 * In case of negative sampling decision, the sampler MUST NOT call `attributes_provider` (returning no attributes in the `SamplingResult`), and removes the `th` value for the `ot` key from the `TraceState`.
 * When updating or removing `th`, the sampler MUST preserve all non-`ot` entries from the base `TraceState` as well as `rv` and any other sub-keys in `ot` (subject to [TraceState](./tracestate-handling.md#setting-values) and W3C TraceContext size and member limits). If removing `th` leaves the `ot` entry empty, the `ot` entry MUST be removed from the outgoing `TraceState`.
 
+`CompositeSampler`'s [`GetDescription`](#getdescription) MUST return or include
+the delegate's [`GetDescription`](#getdescription-1) value.
+
 ##### ComposableSampler
 
 ComposableSampler is a specialized interface that is used by the CompositeSampler.
