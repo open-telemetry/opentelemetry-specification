@@ -924,8 +924,9 @@ returns the batch.
 
 By default, the bridge SHOULD collect metrics from the Prometheus client
 library's default registry (or gatherer). The bridge SHOULD support
-configuration to specify one or more custom Prometheus registries (or gatherers)
-to collect metrics from instead.
+[programmatic configuration](../configuration/README.md#programmatic) to specify
+one or more custom Prometheus registries (or gatherers) to collect metrics from
+instead.
 
 ### Resource
 
