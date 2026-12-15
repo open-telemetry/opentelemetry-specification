@@ -505,7 +505,7 @@ labels:
 
 - `otel_entity_type` (required): sets `type`.
 - `otel_entity_schema_url` (optional): sets `schema_url` if non-empty.
-- `otel_entity_id_keys` (required): parsed as a
+- `otel_entity_id_keys` (required): parsed as a non-empty
   [JSON array](../common/README.md#arrays) of non-empty strings to populate
   `id_keys`.
 - `otel_entity_description_keys` (optional): if non-empty, parsed as a
@@ -521,9 +521,9 @@ When populating `Resource.entity_refs`:
 - Samples with a
   [Stale NaN value](https://github.com/prometheus/prometheus/blob/main/model/value/value.go),
   or with missing, empty, or malformed `otel_entity_type` or
-  `otel_entity_id_keys`, malformed non-empty `otel_entity_description_keys`, or
-  any key in `otel_entity_id_keys` absent from the resource's attributes, MUST
-  be ignored.
+  `otel_entity_id_keys` (including an empty JSON array `[]`), malformed
+  non-empty `otel_entity_description_keys`, or any key in `otel_entity_id_keys`
+  absent from the resource's attributes, MUST be ignored.
 - Keys in `otel_entity_description_keys` absent from the resource's attributes
   or already in `id_keys` MUST be omitted.
 - Unrecognized labels on `otel_entity` MUST be ignored.
