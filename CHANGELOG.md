@@ -71,9 +71,24 @@ release.
 
 ### Compatibility
 
+- Specify OpenMetrics Canonical Numbers formatting for Prometheus histogram `le`
+  and summary `quantile` label values.
+  ([#5501](https://github.com/open-telemetry/opentelemetry-specification/pull/5501))
+- Stabilize the Pull Metric Exporter section of the Prometheus Metrics Exporter
+  specification.
+  ([#5413](https://github.com/open-telemetry/opentelemetry-specification/pull/5413))
+- Remove `url.scheme` from Prometheus scraped-metric resource attributes,
+  downgrade `server.address` and `server.port` from `SHOULD` to `MAY`
+  (clarifying `server.port` as an integer), and scope the data-point-attribute
+  exclusion to scrape-derived attributes.
+  ([#5475](https://github.com/open-telemetry/opentelemetry-specification/pull/5475))
 - Stabilize the OpenTelemetry Exponential Histogram to Prometheus Native Histogram
   with standard (exponential) schema transformation.
   ([#5272](https://github.com/open-telemetry/opentelemetry-specification/pull/5272))
+- Clarify `OTLP -> Prometheus` resource attribute scoping for single-target
+  versus aggregated exporters and OTLP converters, empty `service.*` and
+  `job`/`instance` handling, and non-string attribute value conversion.
+  ([#5465](https://github.com/open-telemetry/opentelemetry-specification/pull/5465))
 - Specify how to resolve conflicting `target` info metrics when multiple
   resources map to the same `job` and `instance` labels.
   ([#5408](https://github.com/open-telemetry/opentelemetry-specification/pull/5408))
@@ -97,6 +112,9 @@ release.
 
 ### Traces
 
+- Clarify `ComposableRuleBased` predicate arguments, evaluation order, and
+  no-match fallback behavior.
+  ([#5456](https://github.com/open-telemetry/opentelemetry-specification/pull/5456))
 - Add the traces data model.
   ([#5238](https://github.com/open-telemetry/opentelemetry-specification/pull/5238))
 - Allow an exception to the finite upper bound for exporter `Export` calls only
