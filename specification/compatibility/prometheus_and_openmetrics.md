@@ -522,10 +522,11 @@ When populating `Resource.entity_refs`:
   [Stale NaN value](https://github.com/prometheus/prometheus/blob/main/model/value/value.go),
   or with missing, empty, or malformed `otel_entity_type` or
   `otel_entity_id_keys` (including an empty JSON array `[]`), malformed
-  non-empty `otel_entity_description_keys`, or any key in `otel_entity_id_keys`
-  absent from the resource's attributes, MUST be ignored.
+  non-empty `otel_entity_description_keys`, any key in `otel_entity_id_keys`
+  absent from the resource's attributes, or any key present in both
+  `otel_entity_id_keys` and `otel_entity_description_keys`, MUST be ignored.
 - Keys in `otel_entity_description_keys` absent from the resource's attributes
-  or already in `id_keys` MUST be omitted.
+  MUST be omitted.
 - Unrecognized labels on `otel_entity` MUST be ignored.
 - Multiple valid `otel_entity` metrics for the same resource and
   `otel_entity_type` MUST be reconciled per
