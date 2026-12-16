@@ -13,7 +13,7 @@ while still providing our end users with some way to discover all available Open
 
 ## Explanation
 
-The [OpenTelemetry Registry](https://opentelemetry.io/ecosystem/registry/) serves as a central catalogue of all known OpenTelemetry components,
+The OpenTelemetry Registry[^1] serves as a central catalogue of all known OpenTelemetry components,
 both provided by core maintainers of the project and any third party.
 
 In order for a component to be included into Registry its authors have to fill a [self-assessment form](#registry-self-assessment-form).
@@ -130,3 +130,6 @@ The exact UI of component's page in the Registry is outside of this OTEP's scope
 * A filled self-assessment form
 * Any quality indicators we may want to standardize on (e.g. test coverage)
 * Dev stats (date of creation, date of last release, date of last commit)
+
+[^1]: The OpenTelemetry Registry was current when this OTEP was written.
+It has since been replaced by the [OpenTelemetry Ecosystem Explorer](https://explorer.opentelemetry.io).
