@@ -209,7 +209,7 @@ and programmatic configuration.
   The implementation SHOULD reject a Proxy URL that contains a
   [userinfo](https://datatracker.ietf.org/doc/html/rfc3986#section-3.2.1)
   component; credentials are supplied through Proxy Username and Proxy Password.
-  - Default: n/a (no proxy is used)
+  - Default: n/a (no proxy is configured by the exporter)
   - Type: [String][]
 
 - **Proxy Username**: Username for
@@ -232,14 +232,14 @@ If the implementation does not support the configured Proxy URL (for example,
 the Proxy URL uses the `https` scheme and support for it is not implemented),
 it SHOULD report an error rather than send requests without the proxy.
 
-When Proxy URL is not set, the exporter SHOULD connect directly to the
-endpoint and SHOULD NOT use a proxy configured by ambient settings, such as the
+When Proxy URL is set, it takes precedence over proxy settings from the
+environment in which the exporter runs (ambient settings), such as the
 `HTTP_PROXY`, `HTTPS_PROXY`, and `NO_PROXY` environment variables or proxy
-settings of the platform or language runtime. Depending on the language and the
-HTTP or gRPC client, honoring this may require the implementation to explicitly
-disable the client's default proxy detection. This ensures that whether
-exporter traffic goes through a proxy is determined by the exporter
-configuration alone, and not by the environment in which the exporter runs.
+settings of the platform or language runtime.
+
+When Proxy URL is not set, these options do not change how the exporter
+connects to the endpoint. In particular, the exporter MAY continue to use a
+proxy configured by ambient settings, as it does without these options.
 
 ## Retry
 
