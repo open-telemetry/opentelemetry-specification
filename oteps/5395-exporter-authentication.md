@@ -217,9 +217,10 @@ interfaces** (which are left to each SDK).
      .NET `DelegatingHandler`) or provides gRPC per-RPC credentials (e.g., Go
      `credentials.PerRPCCredentials` or `CallCredentials`):
      * The exporter MUST still attach its configured static `Headers` to each
-       outgoing request or RPC (for HTTP transport wrappers, before the wrapper
-       executes so that wrapper-supplied headers override colliding static
-       headers without mutating the static `Headers`).
+       outgoing request or RPC, and the same case-insensitive precedence rule
+       MUST apply without mutating the static `Headers` so that colliding keys
+       are replaced rather than appended and receivers receive only the
+       `Authenticator`-supplied value.
      * The exporter MUST wire the `Authenticator` onto its transport, channel,
        or RPC call options such that the exporter's configured TLS/mTLS
        (`Certificate File`, `Client key file`, `Client certificate file`),
