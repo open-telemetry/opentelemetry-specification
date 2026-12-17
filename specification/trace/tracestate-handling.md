@@ -13,6 +13,7 @@ linkTitle: TraceState
 
 - [Key](#key)
 - [Value](#value)
+- [Parsing](#parsing)
 - [Setting values](#setting-values)
 - [Predefined OpenTelemetry sub-keys](#predefined-opentelemetry-sub-keys)
   * [Sampling threshold value `th`](#sampling-threshold-value-th)
@@ -43,7 +44,8 @@ list-member = key ":" value
 
 The complete list length MUST NOT exceed 256 characters, as defined by the
 [TraceState value section](https://www.w3.org/TR/trace-context/#value),
-and the used keys MUST be unique.
+and the used keys MUST be unique (see [Parsing](#parsing) for handling
+oversized, invalid, or duplicate entries).
 
 Instrumentation libraries and clients MUST NOT use this entry, and they MUST
 instead use their own entry.
@@ -62,9 +64,10 @@ lcalpha    = %x61-7A ; a-z
 
 Specific keys produced by OTel concerns MUST be defined as part of the Specification,
 and hence it is forbidden to originate any key that has not been defined in
-the Specification itself. When updating a valid `ot` entry, consumers MUST
-preserve existing unrecognized syntactically valid key-value pairs (see
-[Setting values](#setting-values)) for forward compatibility.
+the Specification itself. When updating an `ot` entry, consumers MUST
+preserve existing unique, unrecognized syntactically valid key-value pairs (see
+[Parsing](#parsing) and [Setting values](#setting-values)) for forward
+compatibility.
 
 ## Value
 
@@ -81,18 +84,49 @@ ucalpha    = %x41-5A ; A-Z
 lcalpha    = %x61-7A ; a-z
 ```
 
+## Parsing
+
+If an incoming `ot` value exceeds 256 characters (violating the
+[TraceState value section](https://www.w3.org/TR/trace-context/#value)),
+consumers MUST discard the entire `ot` entry and treat all sub-keys as absent.
+
+Otherwise, when parsing an incoming `ot` entry, consumers MUST split the value
+on `;` and validate each member independently rather than rejecting the entire
+`ot` entry when a single member is invalid:
+
+* If a member does not conform to the `list-member` syntax (including empty
+  members from leading, trailing, or consecutive `;` characters), consumers
+  MUST discard that member and continue parsing the remaining members.
+* Among remaining members conforming to `list-member`, if a `key` appears more
+  than once in the `ot` value (regardless of whether each occurrence conforms
+  to any predefined sub-key value syntax), consumers MUST discard all
+  occurrences of that key and treat it as absent.
+* If a unique member uses a predefined OpenTelemetry sub-key (such as `th` or
+  `rv`) whose value does not conform to that sub-key's syntax, consumers MUST
+  discard that member and treat the sub-key as absent.
+* Unrecognized sub-keys that are unique and conform to the `list-member` syntax
+  MUST be preserved when updating the `ot` entry (see
+  [Setting values](#setting-values)).
+
 ## Setting values
 
 Set values MUST be either updated or added to the `ot` entry in `TraceState`,
 in order to preserve existing values belonging to other OTel concerns (including
-unrecognized syntactically valid sub-keys defined by future versions of the
-Specification). For example, if a given concern K wants to set `k1:13`:
+unique, unrecognized syntactically valid sub-keys defined by future versions of
+the Specification). For example, if a given concern K wants to set `k1:13`:
 
 * `ot=th:c;rv:6e6d1a75832a2f` will become `ot=th:c;rv:6e6d1a75832a2f;k1:13`.
 * `ot=th:c;k1:7;rv:6e6d1a75832a2f` will become `ot=th:c;rv:6e6d1a75832a2f;k1:13`. Preserving the order is not required.
 
-When removing a sub-key leaves the `ot` list empty, the `ot` entry MUST be
-deleted from `TraceState`, because W3C TraceState does not allow empty values.
+When updating and serializing an `ot` entry, consumers MUST omit any members
+discarded during [parsing](#parsing) (oversized incoming entries, malformed
+members, duplicate sub-keys, and predefined sub-keys with invalid values) so
+that the outgoing `ot` value conforms to the `list` syntax, 256-character
+limit, and key uniqueness requirement.
+
+When updating an `ot` entry (including removing a sub-key or omitting discarded
+members) leaves the `ot` list empty, the `ot` entry MUST be deleted from
+`TraceState`, because W3C TraceState does not allow empty values.
 
 If setting a value ends up making the `ot` value exceed the 256 characters limit,
 SDKs are advised to abort the operation and signal the user about the error, e.g.
