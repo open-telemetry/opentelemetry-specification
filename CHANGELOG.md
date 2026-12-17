@@ -35,7 +35,7 @@ release.
 
 ### OTEPs
 
-## v1.64.0 (2026-12-16)
+## v1.64.0 (2026-12-17)
 
 ### Traces
 
@@ -45,10 +45,9 @@ release.
   ([#5446](https://github.com/open-telemetry/opentelemetry-specification/pull/5446))
 - Add Development span `Type` field to the traces data model.
   ([#5433](https://github.com/open-telemetry/opentelemetry-specification/pull/5433))
-- BREAKING: Remove the deprecated Zipkin exporter specification, including the
-  span transformation rules and SDK environment variable settings.
-  See the [Zipkin exporter migration guide](https://opentelemetry.io/blog/2025/deprecating-zipkin-exporters/).
-  ([#5514](https://github.com/open-telemetry/opentelemetry-specification/pull/5514))
+- Clarify `ComposableRuleBased` predicate arguments, evaluation order, and
+  no-match fallback behavior.
+  ([#5456](https://github.com/open-telemetry/opentelemetry-specification/pull/5456))
 
 ### Metrics
 
@@ -96,6 +95,10 @@ release.
 - Specify how to resolve conflicting `target` info metrics when multiple
   resources map to the same `job` and `instance` labels.
   ([#5408](https://github.com/open-telemetry/opentelemetry-specification/pull/5408))
+- BREAKING: Remove the deprecated Zipkin exporter specification, including the
+  span transformation rules and SDK environment variable settings.
+  See the [Zipkin exporter migration guide](https://opentelemetry.io/blog/2025/deprecating-zipkin-exporters/).
+  ([#5514](https://github.com/open-telemetry/opentelemetry-specification/pull/5514))
 
 ### Supplementary Guidelines
 
@@ -116,9 +119,6 @@ release.
 
 ### Traces
 
-- Clarify `ComposableRuleBased` predicate arguments, evaluation order, and
-  no-match fallback behavior.
-  ([#5456](https://github.com/open-telemetry/opentelemetry-specification/pull/5456))
 - Add the traces data model.
   ([#5238](https://github.com/open-telemetry/opentelemetry-specification/pull/5238))
 - Allow an exception to the finite upper bound for exporter `Export` calls only
