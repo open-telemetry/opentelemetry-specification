@@ -11,6 +11,10 @@ release.
 
 ### Traces
 
+- Tighten OpenTelemetry TraceState `rv` immutability from `SHOULD NOT` to
+  `MUST NOT` for unique valid values and require omitting syntactically invalid
+  `rv` values when updating `ot`.
+  ([#5519](https://github.com/open-telemetry/opentelemetry-specification/pull/5519))
 - Clarify `CompositeSampler` `TraceState` and `DROP` attribute handling,
   document `ComposableSampler.GetDescription`, and add `ComposableSampler`
   concurrency requirements.
