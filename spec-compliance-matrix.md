@@ -191,7 +191,7 @@ formats is required. Implementing more than one format is optional.
 | Metric SDK implements [cardinality limit](./specification/metrics/sdk.md#cardinality-limits) |  | + | + | + | - |  | - |  | - | + | + |  | - |
 | Metric SDK supports configuring cardinality limit at MeterReader level |  | - | + | + | - |  | - |  | - | - | - |  | - |
 | Metric SDK supports configuring cardinality limit per metric (using Views) |  | - | + | + | - |  | - |  | - | - | + |  | - |
-| Metric SDK supports per-timeseries cumulative start timestamps |  |  | + |  | + |  |  |  |  |  | - |  | - |
+| Metric SDK supports per-timeseries cumulative start timestamps |  | + | + |  | + |  |  |  |  |  | - |  | - |
 | The metric SDK's periodic Reader implementation supports the `maxExportBatchSize` parameter |  | + | + | + | - | - | - | - | - | - | + | - | - |
 
 ## Logs
@@ -270,7 +270,6 @@ Note: Support for environment variables is optional.
 | OTEL_BSP_* | + | + | + | + | + | + | + | + | + | + | - | - |
 | OTEL_BLRP_* | + | + |  | + | + |  | + | + | + | + |  | - |
 | OTEL_EXPORTER_OTLP_* | + | + |  | + | + | + | + | + | + | + | - | - |
-| OTEL_EXPORTER_ZIPKIN_* | + | + |  | + | + | - | + | - | - | + | - | - |
 | OTEL_TRACES_EXPORTER | - | + | + | + | + | + | + | - | - | - |  | + |
 | OTEL_METRICS_EXPORTER | - | + |  | + | + | - | + | - | - | - | - | - |
 | OTEL_LOGS_EXPORTER | - | + |  | + | + |  | + | - | - | - |  | + |
@@ -351,21 +350,6 @@ Disclaimer: Declarative configuration is currently in Development status - work 
 | [Partial Success](https://github.com/open-telemetry/opentelemetry-proto/blob/main/docs/specification.md#partial-success-1) messages are handled and logged for OTLP/HTTP | X | + | - |  |  |  |  | + |  |  | - |  | + |
 | Metric Exporter configurable temporality preference |  | + | + |  | + |  |  | + |  |  | + |  | - |
 | Metric Exporter configurable default aggregation |  | + | + |  | + |  |  |  |  |  | + |  | - |
-| **[Zipkin](specification/trace/sdk_exporters/zipkin.md)** | Optional | Go | Java | JS | Python | Ruby | Erlang | PHP | Rust | C++ | .NET | Swift | Kotlin |
-| Zipkin V1 JSON | X | - | + |  | + | - | - | - | - | - | - | - | - |
-| Zipkin V1 Thrift | X | - | + |  | [-][py1174] | - | - | - | - | - | - | - | - |
-| Zipkin V2 JSON | X | + | + |  | + | + | - | + | + | + | + | + | - |
-| Zipkin V2 Protobuf | X | - | + |  | + | - | + | - | - | - | - | - | - |
-| Service name mapping |  | + | + | + | + | + | + | + | + | + | + | + | - |
-| SpanKind mapping |  | + | + | + | + | + | + | + | + | + | + | + | - |
-| InstrumentationLibrary mapping |  | + | + | - | + | + | - | + | + | + | + | + | - |
-| InstrumentationScope mapping |  |  | + |  | + |  |  |  |  |  | + |  | - |
-| Boolean attributes |  | + | + | + | + | + | + | + | + | + | + | + | - |
-| Array attributes |  | + | + | + | + | + | + | + | + | + | + | + | - |
-| Status mapping |  | + | + | + | + | + | + | + | + | + | + | + | - |
-| Error Status mapping |  | + | + |  | + | + | - | + | + | + | + | - | - |
-| Event attributes mapping to Annotations |  | + | + | + | + | + | + | + | + | + | + | + | - |
-| Integer microseconds in timestamps |  | N/A | + |  | + | + | - | + | + | + | + | + | - |
 | **Prometheus** | Optional | Go | Java | JS | Python | Ruby | Erlang | PHP | Rust | C++ | .NET | Swift | Kotlin |
 | [Metadata Deduplication](specification/compatibility/prometheus_and_openmetrics.md#metric-metadata-1) |  | + | + | - | + | - | - | - | + | - | + | - | - |
 | [Name Sanitization](specification/compatibility/prometheus_and_openmetrics.md#metric-metadata-1) |  | + | + | + | + | - | - | - | + | + | + | + | - |
@@ -448,6 +432,5 @@ Languages not covered by the OpenTracing project do not need to be listed here, 
 [py1059]: https://github.com/open-telemetry/opentelemetry-python/issues/1059
 [py1108]: https://github.com/open-telemetry/opentelemetry-python/issues/1108
 [py1109]: https://github.com/open-telemetry/opentelemetry-python/issues/1109
-[py1174]: https://github.com/open-telemetry/opentelemetry-python/issues/1174
 [py1779]: https://github.com/open-telemetry/opentelemetry-python/issues/1779
 [php225]: https://github.com/open-telemetry/opentelemetry-php/issues/225
