@@ -52,6 +52,10 @@ release.
 
 ### Metrics
 
+- Recommend discarding non-finite input measurements from explicit and
+  exponential histogram aggregations before changing aggregation or exemplar
+  state.
+  ([#5487](https://github.com/open-telemetry/opentelemetry-specification/pull/5487))
 - Clarify that in `composable` View matching mode, View `attribute_keys` filters
   replace the Instrument's `Attributes` advisory parameter rather than combining
   with it via logical AND.
