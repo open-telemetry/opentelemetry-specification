@@ -105,6 +105,10 @@ release.
   See the [Zipkin exporter migration guide](https://opentelemetry.io/blog/2025/deprecating-zipkin-exporters/).
   ([#5514](https://github.com/open-telemetry/opentelemetry-specification/pull/5514))
 
+- Define SDK `ConfigProvider` change-listener behavior for runtime declarative
+  configuration notifications.
+  ([#4900](https://github.com/open-telemetry/opentelemetry-specification/pull/4900))
+
 ### Supplementary Guidelines
 
 - Add compliance matrix entries for injectable distributions and their injection mechanism contracts.
