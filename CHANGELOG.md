@@ -79,6 +79,11 @@ release.
 
 ### Compatibility
 
+- Relax Prometheus pull scraping rules so scrapes no longer fail when `job` or
+  `instance` remains missing or empty after scrape target fallback, and
+  consolidate shared resource grouping and `service.*` derivation rules with
+  Remote Write.
+  ([#5468](https://github.com/open-telemetry/opentelemetry-specification/pull/5468))
 - Specify OpenMetrics Canonical Numbers formatting for Prometheus histogram `le`
   and summary `quantile` label values.
   ([#5501](https://github.com/open-telemetry/opentelemetry-specification/pull/5501))
