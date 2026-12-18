@@ -448,14 +448,15 @@ and `instance` has a `service.instance.id` label, the `service.instance.id`
 attribute of the resource created for that pair MUST be set to that label's
 value. Otherwise, it MUST be set to the value of the `instance` label.
 
-The following attributes SHOULD be associated with scraped metrics as resource
-attributes, and MUST NOT be added as metric attributes:
+The following attributes MAY be derived from the scrape target and added as
+resource attributes; these derived attributes MUST NOT be added as data point
+attributes (labels already present on a scraped metric are still copied per
+[Metric Labels](#metric-labels)):
 
 | OTLP Resource Attribute | Description |
 | ----------------------- | ----------- |
-| `server.address` | The `<host>` portion of the `__address__` label of the scrape target after relabeling, unless it is localhost, a loopback address, or an unspecified address |
-| `server.port` | The `<port>` portion of the `__address__` label of the scrape target after relabeling, if present |
-| `url.scheme` | `http` or `https` from the `__scheme__` label of the scrape target after relabeling |
+| [`server.address`](https://github.com/open-telemetry/semantic-conventions/blob/main/docs/registry/server/README.md#server.address) | The `<host>` portion of the `__address__` label of the scrape target after relabeling, as a string, unless it is localhost, a loopback address, or an unspecified address |
+| [`server.port`](https://github.com/open-telemetry/semantic-conventions/blob/main/docs/registry/server/README.md#server.port) | The `<port>` portion of the `__address__` label of the scrape target after relabeling, as an integer, if present and a valid port number (1-65535) |
 
 Further attributes (such as from K8s service discovery metadata labels) MAY be
 added to the resource attributes.
@@ -611,6 +612,13 @@ be converted following the rules below:
   of the `ExplicitBounds` value. For each bucket the explicit bound is
   converted to the upper bound and the sum of all bucket counts up to
   and including the current bucket is converted to the cumulative count.
+  When the output protocol represents bucket boundaries as `le` label values,
+  the `le` label value for positive infinity MUST be `+Inf`, and other `le`
+  label values SHOULD be formatted according to the
+  [OpenMetrics Canonical Numbers](https://github.com/prometheus/OpenMetrics/blob/v1.0.0/specification/OpenMetrics.md#considerations-canonical-numbers)
+  rules (for example, `1.0` instead of `1` and `1e-05` instead of `0.00001`)
+  so series identity stays consistent across Prometheus scrape and push
+  protocols.
 - If set, `StartTimeUnixNano` SHOULD be transformed into Prometheus `StartTime`,
   following the appropriate format used by each Prometheus protocol.
 - `Min` and `Max` are not used.
@@ -787,9 +795,15 @@ converted to a Prometheus Summary as follows:
   [`Metric Attributes`](#metric-attributes) section.
 - The count is converted to the Summary's count.
 - The sum is converted to the Summary's sum.
-- Quantiles are converted to the Summary's quantiles. The `quantile` label
-  value MUST be the stringified floating point value of each quantile (between
-  0.0 and 1.0), starting from lowest to highest, and all being non-negative.
+- Quantiles are converted to the Summary's quantiles. When the output
+  protocol represents quantiles as `quantile` label values, the `quantile`
+  label value MUST be the stringified floating point value of each quantile
+  (between 0.0 and 1.0), starting from lowest to highest, and all being
+  non-negative. In this case, the `quantile` label value SHOULD be formatted
+  according to the
+  [OpenMetrics Canonical Numbers](https://github.com/prometheus/OpenMetrics/blob/v1.0.0/specification/OpenMetrics.md#considerations-canonical-numbers)
+  rules (for example, `0.0` and `1.0` instead of `0` and `1`) so series
+  identity stays consistent across Prometheus scrape and push protocols.
   The value of each quantile is the computed value of the quantile point.
 - When using a push protocol, such as Prometheus Remote Write,
   `time_unix_nano` is converted to the Summary's timestamp. Explicit timestamps
@@ -840,7 +854,8 @@ supports them, as follows:
 
 **Status**: [Development](../document-status.md)
 
-In Prometheus exporters, an OpenTelemetry Resource SHOULD be converted to
+In single-target Prometheus exporters (such as OpenTelemetry SDK Prometheus
+exporters), an OpenTelemetry Resource SHOULD be converted to
 a [`target` info metric](https://github.com/prometheus/OpenMetrics/blob/v1.0.0/specification/OpenMetrics.md#supporting-target-metadata-in-both-push-based-and-pull-based-systems)
 if the resource is not [empty](../resource/sdk.md#the-empty-resource).
 The Resource attributes MAY be copied to labels of exported metric families
@@ -849,7 +864,8 @@ info metric MUST be an info-typed
 metric whose labels MUST include the resource attributes, and MUST NOT include
 any other labels.
 
-In the Collector's Prometheus exporters, it is
+In aggregated exporters and OTLP-to-Prometheus converters (such as the
+Collector's Prometheus exporters or Prometheus OTLP ingestion endpoints), it is
 possible for metrics from multiple targets to be sent together, so targets must
 be disambiguated from one another. However, the Prometheus exposition format
 and [remote-write](https://github.com/Prometheus/Prometheus/blob/main/prompb/remote.proto)
@@ -857,18 +873,32 @@ formats do not include a notion of resource, and expect metric labels to
 distinguish scraped targets. By convention, [`job` and `instance`](https://prometheus.io/docs/concepts/jobs_instances/)
 labels distinguish targets and are expected to be present on metrics exposed on
 a Prometheus pull exporter (a ["federated"](https://prometheus.io/docs/prometheus/latest/federation/)
-Prometheus endpoint) or pushed via Prometheus remote-write. In OpenTelemetry
-semantic conventions, the `service.name`, `service.namespace`, and
-`service.instance.id` triplet is
+Prometheus endpoint), pushed via Prometheus remote-write, or ingested via OTLP.
+In OpenTelemetry semantic conventions, the `service.name`, `service.namespace`,
+and `service.instance.id` triplet is
 [required to be unique](https://github.com/open-telemetry/semantic-conventions/blob/main/docs/resource/README.md#service),
-which makes them good candidates to use to construct `job` and `instance`. In
-the collector Prometheus exporters, the `service.name` and `service.namespace`
-attributes MUST be combined as `<service.namespace>/<service.name>`, or
-`<service.name>` if namespace is empty, to form the `job` metric label.  The
-`service.instance.id` attribute, if present, MUST be converted to the
-`instance` label; otherwise, `instance` should be added with an empty value.
+which makes them good candidates to use to construct `job` and `instance`.
 
-All resource attributes SHOULD be converted to a
+In these exporters and converters, resource attribute values are converted to
+strings as described below before constructing the `job` and `instance` labels:
+
+- If `service.name` and `service.namespace` are present and non-empty, they MUST
+  be combined as `<service.namespace>/<service.name>` to form the `job` metric
+  label.
+- If `service.name` is present and non-empty, and `service.namespace` is absent
+  or empty, `<service.name>` MUST be used to form the `job` metric label.
+- If `service.name` is absent or empty, the `job` metric label is empty and
+  SHOULD be omitted (or set to an empty value if required by the output format).
+- If `service.instance.id` is present and non-empty, it MUST be used as the
+  `instance` metric label; otherwise, the `instance` label is empty and SHOULD
+  be omitted (or set to an empty value if required by the output format).
+
+The resulting non-empty `job` and `instance` labels MUST be added to all
+Prometheus metrics associated with the resource, including the `target` info
+metric, if present.
+
+In these exporters and converters, all resource attributes SHOULD be converted
+to a
 [target](https://github.com/prometheus/OpenMetrics/blob/v1.0.0/specification/OpenMetrics.md#supporting-target-metadata-in-both-push-based-and-pull-based-systems)
 info metric, or MUST be dropped. The `target` metric is an info-typed metric
 whose labels MUST include the resource attributes, and MUST NOT include any
@@ -882,6 +912,6 @@ this per batch.
 
 If info-typed metric families are not yet supported by the language Prometheus client library, a gauge-typed metric family named `target_info` with a constant value of 1 MUST be used instead.
 
-To convert OTLP resource attributes to Prometheus labels, string Attribute values are converted directly to labels, and non-string Attribute values MUST be converted to string attributes following the [attribute specification](../common/README.md#attribute).
+To convert OTLP resource attributes to Prometheus labels, string Attribute values are converted directly to labels, and non-string Attribute values MUST be converted to string attributes following the [attribute specification](../common/README.md#anyvalue-representation-for-non-otlp-protocols).
 
 [metricMetadata]: https://github.com/open-telemetry/opentelemetry-proto/blob/c451441d7b73f702d1647574c730daf7786f188c/opentelemetry/proto/metrics/v1/metrics.proto#L199
