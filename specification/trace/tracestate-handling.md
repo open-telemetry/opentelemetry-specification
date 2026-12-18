@@ -181,7 +181,8 @@ The explicit randomness value is meant to be used instead of extracting randomne
 Lowercase hexadecimal digits are specified to enable direct lexicographical comparison between a sampling threshold and either the TraceID (as it appears in the `traceparent` header) or the explicit randomness value (as it appears in the `tracestate` header).
 
 Explicit randomness values are meant to propagate through [`SpanContext`](api.md#spancontext) unmodified.
-Explicit randomness values SHOULD NOT be erased from the OpenTelemetry TraceState or modified once associated with a new TraceID, so that sampling decisions made using the explicit randomness value are consistent across signals.
+A unique, valid explicit randomness value MUST NOT be erased from the OpenTelemetry TraceState or modified once associated with a new TraceID, so that sampling decisions made using the explicit randomness value are consistent across signals.
+This requirement applies only to a unique `rv` sub-key whose value conforms to `rv-value` within an `ot` entry that does not exceed 256 characters; if an incoming `rv` value does not conform to `rv-value`, consumers MUST ignore it (treating `rv` as absent) and MUST omit the invalid member when updating the `ot` entry.
 
 For example, here is a W3C TraceState value including an OpenTelemetry explicit randomness value:
 
