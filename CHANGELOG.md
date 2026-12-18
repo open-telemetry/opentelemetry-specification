@@ -11,25 +11,7 @@ release.
 
 ### Traces
 
-- Clarify OpenTelemetry TraceState handling (`ot` key, `th` and `rv` ABNF,
-  trailing-zero encoding, representable threshold range, and empty `ot` entry
-  deletion).
-  ([#5446](https://github.com/open-telemetry/opentelemetry-specification/pull/5446))
-- Add Development span `Type` field to the traces data model.
-  ([#5433](https://github.com/open-telemetry/opentelemetry-specification/pull/5433))
-- BREAKING: Remove the deprecated Zipkin exporter specification, including the
-  span transformation rules and SDK environment variable settings.
-  See the [Zipkin exporter migration guide](https://opentelemetry.io/blog/2025/deprecating-zipkin-exporters/).
-  ([#5514](https://github.com/open-telemetry/opentelemetry-specification/pull/5514))
-
 ### Metrics
-
-- Clarify that in `composable` View matching mode, View `attribute_keys` filters
-  replace the Instrument's `Attributes` advisory parameter rather than combining
-  with it via logical AND.
-  ([#5414](https://github.com/open-telemetry/opentelemetry-specification/pull/5414))
-- Mark metric `Start timestamps` specification as stable.
-  ([#5390](https://github.com/open-telemetry/opentelemetry-specification/pull/5390))
 
 ### Logs
 
@@ -43,13 +25,56 @@ release.
 
 ### Common
 
+### OpenTelemetry Protocol
+
+### Compatibility
+
+- Specify how OpenTelemetry Entities map to and from the Prometheus data model
+  using the `otel_entity` info metric.
+  ([#5462](https://github.com/open-telemetry/opentelemetry-specification/pull/5462))
+
+### SDK Configuration
+
+### Supplementary Guidelines
+
+### OTEPs
+
+## v1.64.0 (2026-12-17)
+
+### Traces
+
+- Clarify OpenTelemetry TraceState handling (`ot` key, `th` and `rv` ABNF,
+  trailing-zero encoding, representable threshold range, and empty `ot` entry
+  deletion).
+  ([#5446](https://github.com/open-telemetry/opentelemetry-specification/pull/5446))
+- Add Development span `Type` field to the traces data model.
+  ([#5433](https://github.com/open-telemetry/opentelemetry-specification/pull/5433))
+- Clarify `ComposableRuleBased` predicate arguments, evaluation order, and
+  no-match fallback behavior.
+  ([#5456](https://github.com/open-telemetry/opentelemetry-specification/pull/5456))
+
+### Metrics
+
+- Recommend discarding non-finite input measurements from explicit and
+  exponential histogram aggregations before changing aggregation or exemplar
+  state.
+  ([#5487](https://github.com/open-telemetry/opentelemetry-specification/pull/5487))
+- Clarify that in `composable` View matching mode, View `attribute_keys` filters
+  replace the Instrument's `Attributes` advisory parameter rather than combining
+  with it via logical AND.
+  ([#5414](https://github.com/open-telemetry/opentelemetry-specification/pull/5414))
+- Mark metric `Start timestamps` specification as stable.
+  ([#5390](https://github.com/open-telemetry/opentelemetry-specification/pull/5390))
+
+### Common
+
+- Clarify SDK maintenance during API long-term support.
+  ([#5500](https://github.com/open-telemetry/opentelemetry-specification/pull/5500))
 - Mark reserved attributes in semantic conventions as Stable.
   ([#5434](https://github.com/open-telemetry/opentelemetry-specification/pull/5434))
 - Specify mapping of boolean values to `AnyValue`'s `bool_value` field in
   "Mapping Arbitrary Data to OTLP AnyValue".
   ([#5429](https://github.com/open-telemetry/opentelemetry-specification/pull/5429))
-
-### OpenTelemetry Protocol
 
 ### Compatibility
 
@@ -74,11 +99,10 @@ release.
 - Specify how to resolve conflicting `target` info metrics when multiple
   resources map to the same `job` and `instance` labels.
   ([#5408](https://github.com/open-telemetry/opentelemetry-specification/pull/5408))
-- Specify how OpenTelemetry Entities map to and from the Prometheus data model
-  using the `otel_entity` info metric.
-  ([#5462](https://github.com/open-telemetry/opentelemetry-specification/pull/5462))
-
-### SDK Configuration
+- BREAKING: Remove the deprecated Zipkin exporter specification, including the
+  span transformation rules and SDK environment variable settings.
+  See the [Zipkin exporter migration guide](https://opentelemetry.io/blog/2025/deprecating-zipkin-exporters/).
+  ([#5514](https://github.com/open-telemetry/opentelemetry-specification/pull/5514))
 
 ### Supplementary Guidelines
 
@@ -99,9 +123,6 @@ release.
 
 ### Traces
 
-- Clarify `ComposableRuleBased` predicate arguments, evaluation order, and
-  no-match fallback behavior.
-  ([#5456](https://github.com/open-telemetry/opentelemetry-specification/pull/5456))
 - Add the traces data model.
   ([#5238](https://github.com/open-telemetry/opentelemetry-specification/pull/5238))
 - Allow an exception to the finite upper bound for exporter `Export` calls only
