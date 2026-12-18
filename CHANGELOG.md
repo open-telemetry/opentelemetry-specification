@@ -29,6 +29,10 @@ release.
 
 ### Compatibility
 
+- Specify how OpenTelemetry Entities map to and from the Prometheus data model
+  using the `otel_entity` info metric.
+  ([#5462](https://github.com/open-telemetry/opentelemetry-specification/pull/5462))
+
 ### SDK Configuration
 
 ### Supplementary Guidelines
