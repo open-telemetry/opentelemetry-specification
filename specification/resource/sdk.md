@@ -270,12 +270,12 @@ reserved for built-in resource detectors published with language SDKs:
 * `service`: Populates `service` and `service.instance` entities described
   [here](https://opentelemetry.io/docs/specs/semconv/registry/entities/service/),
   or all relevant attributes of the entities, if entity support is not included
-  yet. Populates [`service.name`](https://github.com/open-telemetry/semantic-conventions/blob/main/docs/registry/attributes/service.md#service-name)
+  yet. Populates [`service.name`](https://github.com/open-telemetry/semantic-conventions/blob/main/docs/registry/service/README.md#service.name)
   from the [OTEL_SERVICE_NAME](../configuration/sdk-environment-variables.md#general-sdk-configuration)
   environment variable and SHOULD fall back to language- or platform-specific
   sources (for example `spring.application.name`, a JAR manifest, or a
   Composer/package manifest, at the discretion of the specific SDK); populates `service.instance.id`
-  as [defined here](https://github.com/open-telemetry/semantic-conventions/blob/main/docs/registry/attributes/service.md#service-attributes).
+  as [defined here](https://github.com/open-telemetry/semantic-conventions/blob/main/docs/registry/service/README.md#service.instance.id).
 * `env`: Populates entities based on [Entity Propagation](../entities/entity-propagation.md).
 
 #### Entity-aware resource detectors
