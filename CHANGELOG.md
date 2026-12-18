@@ -241,6 +241,10 @@ release.
   ([#5057](https://github.com/open-telemetry/opentelemetry-specification/pull/5057))
 - Remove `OTEL_ENTITIES` from general env var configuration spec.
   ([#5147](https://github.com/open-telemetry/opentelemetry-specification/pull/5147))
+- Define Identity Scope: add the ID Scope and Scope Entity Type fields, Global
+  Identity composition, and unresolved identity, and carry them on entity
+  events with `entity.id_scope.*` attributes.
+  ([#5361](https://github.com/open-telemetry/opentelemetry-specification/pull/5361))
 
 ### Common
 
