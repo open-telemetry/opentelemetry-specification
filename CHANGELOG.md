@@ -15,16 +15,48 @@ release.
   clarify `ComposableProbability` zero/underflow behavior, and fix stale
   `CompositeSampler` example.
   ([#5457](https://github.com/open-telemetry/opentelemetry-specification/pull/5457))
+- Clarify `CompositeSampler` `TraceState` and `DROP` attribute handling,
+  document `ComposableSampler.GetDescription`, and add `ComposableSampler`
+  concurrency requirements.
+  ([#5454](https://github.com/open-telemetry/opentelemetry-specification/pull/5454))
+
+### Metrics
+
+### Logs
+
+### Baggage
+
+### Profiles
+
+### Resource
+
+### Entities
+
+### Common
+
+### OpenTelemetry Protocol
+
+### Compatibility
+
+### SDK Configuration
+
+### Supplementary Guidelines
+
+### OTEPs
+
+## v1.64.0 (2026-12-17)
+
+### Traces
+
 - Clarify OpenTelemetry TraceState handling (`ot` key, `th` and `rv` ABNF,
   trailing-zero encoding, representable threshold range, and empty `ot` entry
   deletion).
   ([#5446](https://github.com/open-telemetry/opentelemetry-specification/pull/5446))
 - Add Development span `Type` field to the traces data model.
   ([#5433](https://github.com/open-telemetry/opentelemetry-specification/pull/5433))
-- BREAKING: Remove the deprecated Zipkin exporter specification, including the
-  span transformation rules and SDK environment variable settings.
-  See the [Zipkin exporter migration guide](https://opentelemetry.io/blog/2025/deprecating-zipkin-exporters/).
-  ([#5514](https://github.com/open-telemetry/opentelemetry-specification/pull/5514))
+- Clarify `ComposableRuleBased` predicate arguments, evaluation order, and
+  no-match fallback behavior.
+  ([#5456](https://github.com/open-telemetry/opentelemetry-specification/pull/5456))
 
 ### Metrics
 
@@ -39,25 +71,15 @@ release.
 - Mark metric `Start timestamps` specification as stable.
   ([#5390](https://github.com/open-telemetry/opentelemetry-specification/pull/5390))
 
-### Logs
-
-### Baggage
-
-### Profiles
-
-### Resource
-
-### Entities
-
 ### Common
 
+- Clarify SDK maintenance during API long-term support.
+  ([#5500](https://github.com/open-telemetry/opentelemetry-specification/pull/5500))
 - Mark reserved attributes in semantic conventions as Stable.
   ([#5434](https://github.com/open-telemetry/opentelemetry-specification/pull/5434))
 - Specify mapping of boolean values to `AnyValue`'s `bool_value` field in
   "Mapping Arbitrary Data to OTLP AnyValue".
   ([#5429](https://github.com/open-telemetry/opentelemetry-specification/pull/5429))
-
-### OpenTelemetry Protocol
 
 ### Compatibility
 
@@ -82,8 +104,10 @@ release.
 - Specify how to resolve conflicting `target` info metrics when multiple
   resources map to the same `job` and `instance` labels.
   ([#5408](https://github.com/open-telemetry/opentelemetry-specification/pull/5408))
-
-### SDK Configuration
+- BREAKING: Remove the deprecated Zipkin exporter specification, including the
+  span transformation rules and SDK environment variable settings.
+  See the [Zipkin exporter migration guide](https://opentelemetry.io/blog/2025/deprecating-zipkin-exporters/).
+  ([#5514](https://github.com/open-telemetry/opentelemetry-specification/pull/5514))
 
 ### Supplementary Guidelines
 
@@ -104,9 +128,6 @@ release.
 
 ### Traces
 
-- Clarify `ComposableRuleBased` predicate arguments, evaluation order, and
-  no-match fallback behavior.
-  ([#5456](https://github.com/open-telemetry/opentelemetry-specification/pull/5456))
 - Add the traces data model.
   ([#5238](https://github.com/open-telemetry/opentelemetry-specification/pull/5238))
 - Allow an exception to the finite upper bound for exporter `Export` calls only
