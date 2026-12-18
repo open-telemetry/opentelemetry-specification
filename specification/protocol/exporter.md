@@ -191,6 +191,78 @@ release).
 
 The `OTEL_EXPORTER_OTLP_HEADERS`, `OTEL_EXPORTER_OTLP_TRACES_HEADERS`, `OTEL_EXPORTER_OTLP_METRICS_HEADERS`, `OTEL_EXPORTER_OTLP_LOGS_HEADERS` environment variables will contain a list of key-value pairs, and these are expected to be represented in a format matching to the [W3C Baggage](https://www.w3.org/TR/baggage/#header-content) i.e., `key1=value1,key2=value2`. [Semi-colon delimited metadata](https://www.w3.org/TR/baggage/#property) is not supported. All attribute values MUST be considered strings.
 
+### Proxy
+
+**Status**: [Development](../document-status.md)
+
+OTLP exporters SHOULD support sending requests through an HTTP forward proxy
+using the following configuration options. These options have no corresponding
+environment variables. When supported, they are available only through
+[declarative configuration](../configuration/README.md#declarative-configuration)
+and programmatic configuration.
+
+- **Proxy URL**: URL of an HTTP forward proxy through which the exporter sends
+  all requests. The scheme of the URL MUST be `http` or `https`. Support for
+  the `https` scheme, which indicates a TLS connection between the exporter and
+  the proxy, is OPTIONAL. The implementation MUST honor the scheme, host, and
+  port.
+  The implementation SHOULD reject a Proxy URL that contains a
+  [userinfo](https://datatracker.ietf.org/doc/html/rfc3986#section-3.2.1)
+  component; credentials are supplied through Proxy Authentication.
+  - Default: n/a (no proxy is configured by the exporter)
+  - Type: [String][]
+
+- **Proxy Authentication**: The
+  [proxy authentication](#proxy-authentication) mechanism the exporter uses to
+  supply credentials to the proxy. Only applies when Proxy URL is set.
+  - Default: n/a (no credentials are supplied to the proxy)
+
+When Proxy URL is set, the exporter MUST send all requests through the proxy.
+
+If the implementation does not support the configured Proxy URL (for example,
+the Proxy URL uses the `https` scheme and support for it is not implemented),
+it SHOULD report an error rather than send requests without the proxy.
+
+When Proxy URL is set, it takes precedence over proxy settings from the
+environment in which the exporter runs (ambient settings), such as the
+`HTTP_PROXY`, `HTTPS_PROXY`, and `NO_PROXY` environment variables or proxy
+settings of the platform or language runtime.
+
+When Proxy URL is not set, these options do not change how the exporter
+connects to the endpoint. In particular, the exporter MAY continue to use a
+proxy configured by ambient settings, as it does without these options.
+
+#### Proxy authentication
+
+Proxy authentication is an extension point that supplies credentials to the
+proxy configured by Proxy URL. Implementations of this extension point
+authenticate the exporter to the proxy only, for example by setting the
+`Proxy-Authorization` header on requests or on the `CONNECT` request, or by
+answering a `407 Proxy Authentication Required` challenge from the proxy.
+Credentials supplied through proxy authentication MUST NOT be sent to the
+endpoint.
+
+SDKs SHOULD allow users to provide their own proxy authentication
+implementations.
+
+SDKs MUST provide the following built-in proxy authentication implementation
+out of the box.
+
+##### Basic
+
+Authenticates to the proxy using the
+[Basic HTTP authentication scheme](https://datatracker.ietf.org/doc/html/rfc7617).
+
+Configurable parameters:
+
+- **Username**: The username sent to the proxy.
+  - Type: [String][]
+- **Password**: The password sent to the proxy.
+  - Type: [String][]
+
+Username and Password are both required. A Basic proxy authentication
+configuration that omits either of them is invalid.
+
 ## Retry
 
 Transient errors MUST be handled with a retry strategy. This retry strategy MUST implement an exponential back-off with jitter to avoid overwhelming the destination until the network is restored or the destination has recovered.

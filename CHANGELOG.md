@@ -32,6 +32,11 @@ release.
 
 ### OpenTelemetry Protocol
 
+- Add Proxy URL and Proxy Authentication configuration options to the OTLP
+  exporter, with proxy authentication as an extension point and Basic as a
+  built-in implementation.
+  ([#5415](https://github.com/open-telemetry/opentelemetry-specification/pull/5415))
+
 ### Compatibility
 
 ### SDK Configuration
