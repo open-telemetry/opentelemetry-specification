@@ -94,8 +94,13 @@ Specification). For example, if a given concern K wants to set `k1:13`:
 When removing a sub-key leaves the `ot` list empty, the `ot` entry MUST be
 deleted from `TraceState`, because W3C TraceState does not allow empty values.
 
-If setting a value ends up making the `ot` value exceed the 256 characters limit,
-SDKs are advised to abort the operation and signal the user about the error, e.g.
+If setting or updating a sub-key would make the `ot` value exceed 256 characters,
+implementations MUST NOT emit an `ot` value longer than 256 characters and MUST NOT
+drop unrelated existing valid sub-keys to make room. Unless a predefined sub-key
+specifies different overflow behavior (see
+[`th`](#sampling-threshold-value-th)), implementations SHOULD abort the operation
+(leaving the existing `ot` entry unchanged) and MAY signal the error to the
+caller, e.g.
 
 ```go
 traceState, ok := SetTraceStateValue(traceState, value)
@@ -123,6 +128,9 @@ hexdigit = DIGIT / %x61-66 ; 0-9 or a-f
 When encoding `th`, trailing zeros SHOULD be omitted, retaining a single `0` for threshold `0` since `th-value` MUST contain at least one digit.
 To decode the threshold from the OpenTelemetry TraceState `th` value, first extend the value with trailing zeros to make 14 digits (accepting any valid 1 to 14 lowercase hexadecimal digits, including values with trailing zeros).
 Then, parse the 14-digit value as a 56-bit unsigned hexadecimal number, yielding a rejection threshold in the range `[0, 2^56 - 1]`.
+
+If adding or updating `th` would make the `ot` value exceed 256 characters, implementations MUST omit `th` (erasing any existing `th` sub-key) while preserving any valid `rv` and other existing valid sub-keys.
+Omitting `th` marks the span's sampling probability as unknown rather than leaving a stale parent threshold (see [TraceState: Probability Sampling](tracestate-probability-sampling.md#general-requirements)).
 
 OpenTelemetry defines consistent sampling in terms of a 56-bit trace randomness value compared with the 56-bit rejection threshold.
 When the randomness value is less than the rejection threshold, the span is not sampled.

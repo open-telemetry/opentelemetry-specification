@@ -11,6 +11,10 @@ release.
 
 ### Traces
 
+- Clarify 256-character overflow behavior for OpenTelemetry TraceState (`ot`),
+  prohibiting eviction of unrelated sub-keys and requiring `th` to be omitted
+  when updating `th` would exceed 256 characters.
+  ([#5518](https://github.com/open-telemetry/opentelemetry-specification/pull/5518))
 - Clarify `CompositeSampler` `TraceState` and `DROP` attribute handling,
   document `ComposableSampler.GetDescription`, and add `ComposableSampler`
   concurrency requirements.
