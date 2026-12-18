@@ -11,6 +11,9 @@ release.
 
 ### Traces
 
+- Clarify parsing and serialization of oversized entries, malformed members, and
+  duplicate sub-keys in OpenTelemetry TraceState (`ot`).
+  ([#5517](https://github.com/open-telemetry/opentelemetry-specification/pull/5517))
 - Clarify `CompositeSampler` `TraceState` and `DROP` attribute handling,
   document `ComposableSampler.GetDescription`, and add `ComposableSampler`
   concurrency requirements.
