@@ -29,6 +29,9 @@ release.
 
 ### Compatibility
 
+- Add Prometheus `MetricProducer` bridge specification.
+  ([#5426](https://github.com/open-telemetry/opentelemetry-specification/pull/5426))
+
 ### SDK Configuration
 
 ### Supplementary Guidelines
