@@ -11,6 +11,11 @@ release.
 
 ### Traces
 
+- Clarify `CompositeSampler` `TraceState` and `DROP` attribute handling,
+  document `ComposableSampler.GetDescription`, and add `ComposableSampler`
+  concurrency requirements.
+  ([#5454](https://github.com/open-telemetry/opentelemetry-specification/pull/5454))
+
 ### Metrics
 
 ### Logs
