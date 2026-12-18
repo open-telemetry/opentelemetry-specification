@@ -11,6 +11,10 @@ release.
 
 ### Traces
 
+- Clarify `ComposableAnnotating` field preservation and attribute precedence,
+  clarify `ComposableProbability` zero/underflow behavior, and fix stale
+  `CompositeSampler` example.
+  ([#5457](https://github.com/open-telemetry/opentelemetry-specification/pull/5457))
 - Clarify `CompositeSampler` `TraceState` and `DROP` attribute handling,
   document `ComposableSampler.GetDescription`, and add `ComposableSampler`
   concurrency requirements.
