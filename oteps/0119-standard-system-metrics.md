@@ -2,7 +2,7 @@
 
 This OTEP proposes a set of standard names, labels, and semantic conventions for common system/runtime metric instruments in OpenTelemetry. The instrument names proposed here are common across the supported operating systems and runtime environments. Also included are general semantic conventions for system/runtime metrics including those not specific to a particular OS or runtime.
 
-This OTEP is largely based on the existing implementation in the OpenTelemetry Collector's [Host Metrics Receiver](https://github.com/open-telemetry/opentelemetry-collector/tree/1ad767e62f3dff6f62f32c7360b6fefe0fbf32ff/receiver/hostmetricsreceiver). The proposed names aim to make system/runtime metrics unambiguous and easily discoverable. See [OTEP #108](https://github.com/open-telemetry/oteps/pull/108/files) for additional motivation.
+This OTEP is largely based on the existing implementation in the OpenTelemetry Collector's [Host Metrics Receiver](https://github.com/open-telemetry/opentelemetry-collector/tree/1ad767e62f3dff6f62f32c7360b6fefe0fbf32ff/receiver/hostmetricsreceiver). The proposed names aim to make system/runtime metrics unambiguous and easily discoverable. See [OTEP #108](./metrics/0108-naming-guidelines.md) for additional motivation.
 
 ## Trade-offs and mitigations
 
@@ -12,7 +12,7 @@ When naming a metric instrument, there is a trade-off between discoverability an
 
 There are already a few implementations of system and/or runtime metric collection in OpenTelemetry:
 
-- **[OTEP #108](https://github.com/open-telemetry/oteps/pull/108/files)**
+- **[OTEP #108](./metrics/0108-naming-guidelines.md)**
   * Provides high level guidelines around naming metric instruments.
   * Came out of a [prior proposal](https://docs.google.com/spreadsheets/d/1WlStcUe2eQoN1y_UF7TOd6Sw7aV_U0lFcLk5kBNxPsY/edit#gid=0) for system metrics?
 - **Collector**
@@ -138,7 +138,7 @@ Instrument names for system level metrics specific to a certain operating system
 
 ---
 
-Runtime environments vary widely in their terminology, implementation, and relative values for a given metric. For example, Go and Python are both garbage collected languages, but comparing heap usage between the two runtimes directly is not meaningful. For this reason, this OTEP does not propose any standard top-level runtime metric instruments. See [OTEP #108](https://github.com/open-telemetry/oteps/pull/108/files) for additional discussion.
+Runtime environments vary widely in their terminology, implementation, and relative values for a given metric. For example, Go and Python are both garbage collected languages, but comparing heap usage between the two runtimes directly is not meaningful. For this reason, this OTEP does not propose any standard top-level runtime metric instruments. See [OTEP #108](./metrics/0108-naming-guidelines.md) for additional discussion.
 
 #### Runtime Specific Metrics - `runtime.{environment}.`
 
