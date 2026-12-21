@@ -44,6 +44,9 @@ release.
 
 ### OTEPs
 
+- Add Profiles SDK OTEP proposing lifecycle guarantees, pull-oriented collection components, and OTLP exporter configuration.
+  ([#5476](https://github.com/open-telemetry/opentelemetry-specification/pull/5476))
+
 ## v1.64.0 (2026-12-17)
 
 ### Traces
@@ -116,8 +119,6 @@ release.
 
 ### OTEPs
 
-- Add Profiles SDK OTEP proposing lifecycle guarantees, pull-oriented collection components, and OTLP exporter configuration.
-  ([#5476](https://github.com/open-telemetry/opentelemetry-specification/pull/5476))
 - Add zstd as a specified OTLP compression codec.
   ([#5321](https://github.com/open-telemetry/opentelemetry-specification/pull/5321))
 
