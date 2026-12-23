@@ -17,6 +17,7 @@ linkTitle: TraceState
 - [Predefined OpenTelemetry sub-keys](#predefined-opentelemetry-sub-keys)
   * [Sampling threshold value `th`](#sampling-threshold-value-th)
   * [Explicit randomness value `rv`](#explicit-randomness-value-rv)
+  * [Zero adjusted count value `zc`](#zero-adjusted-count-value-zc)
 
 <!-- END doctoc -->
 
@@ -191,3 +192,45 @@ tracestate: ot=rv:6e6d1a75832a2f
 
 This corresponds with the explicit randomness value, an unsigned integer value, of 0x6e6d1a75832a2f. This randomness value is meant to be used instead of the least-significant 56 bits of the TraceID.
 In this example, the 56-bit fraction (i.e., 0x6e6d1a75832a2f / 0x100000000000000 = 43.1%) supports making a consistent positive sampling decision at probabilities ranging from 56.9% through 100% (i.e., rejection threshold values 0x6e6d1a75832a2f through 0), the same as for a hexadecimal TraceID ending in 6e6d1a75832a2f without explicit randomness value.
+
+### Zero adjusted count value `zc`
+
+**Status**: [Development](../document-status.md)
+
+The OpenTelemetry TraceState `zc` sub-key marks a span as having an
+[adjusted count](./tracestate-probability-sampling.md#sampling-related-terms)
+of zero.
+
+The value of `zc` MUST be `1`.
+
+The OpenTelemetry TraceState of a span MUST NOT contain both `zc` and `th`.
+
+The `zc` sub-key is handled as follows:
+
+- Components that re-introduce spans whose counts have already been accounted
+  for, such as spans restored from an archive, SHOULD set `zc:1`.
+- The `zc` sub-key applies to finished spans on the collection path.
+  Components SHOULD NOT set `zc` in a [Context](../context/README.md) used to
+  start new spans.
+- A component that sets `zc` MUST erase `th`.
+- A component that would update `th` on a span with both `zc` and `th` MUST
+  erase `th` instead.
+- A [sampling stage](./tracestate-probability-sampling.md#sampling-stages)
+  that receives a span with `zc` MUST NOT add `th`. It MAY drop the span. It
+  MUST NOT erase or modify `zc`.
+- Components that estimate counts from sampled spans SHOULD treat a span with
+  `zc` as having an adjusted count of zero, even if `th` is also present.
+
+For example, here is a W3C TraceState value marking a span with an adjusted
+count of zero:
+
+```
+tracestate: ot=zc:1
+```
+
+The `zc` sub-key can be combined with other sub-keys, such as an explicit
+randomness value:
+
+```
+tracestate: ot=zc:1;rv:6e6d1a75832a2f
+```

@@ -278,6 +278,12 @@ If randomness was derived from an explicit randomness value, the
 identical `rv` value must be set in the outgoing OpenTelemetry
 TraceState.
 
+As specified in [TraceState
+handling](./tracestate-handling.md#zero-adjusted-count-value-zc),
+sampling stages must not add a threshold to a span carrying the
+OpenTelemetry TraceState `zc` sub-key. Such a stage may still drop
+the span.
+
 ### Parent/Child threshold
 
 The Parent/Child sampler initializes the consistent probability
@@ -494,4 +500,4 @@ maxth = 0x100_0000_0000_0000  # 2^56
 adjCount = maxth / float(maxth - threshold)
 ```
 
-Adjusted count is not defined for spans that were obtained via non-probabilistic sampling (a sampled span with no `th` value).
+Adjusted count is not defined for spans that were obtained via non-probabilistic sampling (a sampled span with no `th` value), except for spans carrying the [`zc` sub-key](./tracestate-handling.md#zero-adjusted-count-value-zc), which have an adjusted count of zero.
