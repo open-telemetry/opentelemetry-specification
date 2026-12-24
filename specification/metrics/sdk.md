@@ -531,7 +531,15 @@ made with an Instrument:
       `aggregation` (including internal properties such as bucket boundaries or
       max buckets) are treated as a single atomic unit and are not merged across
       Views.
-    * For `attribute_keys`, merge the Views in the group by combining their attribute filters using logical AND: an attribute key is preserved if it is included in all specified allow-lists (if any) and not excluded by any specified exclude-lists.
+    * For `attribute_keys`, merge the Views in the group that specify
+      `attribute_keys` by combining their attribute filters using logical AND:
+      an attribute key is preserved if it is included in all specified
+      allow-lists (if any) and not excluded by any specified exclude-lists. If
+      any View in the group specifies `attribute_keys`, the merged attribute
+      filter takes precedence over (replaces) the Instrument's
+      [`Attributes` advisory parameter](#instrument-advisory-parameter-attributes)
+      rather than combining with it; if no View in the group specifies
+      `attribute_keys`, the `Attributes` advisory parameter MUST be used.
     * For each resulting stream:
       * If a setting selected for the stream would produce semantic errors, the
         implementation SHOULD emit a warning and use the next valid setting for
@@ -744,6 +752,22 @@ instruments that record negative measurements (e.g. `UpDownCounter` or `Observab
 - Min (optional) `Measurement` value in population.
 - Max (optional) `Measurement` value in population.
 
+All histogram Aggregations SHOULD discard non-finite input measurements
+(`NaN`, positive infinity (`+Inf`), and negative infinity (`-Inf`)) before
+changing any aggregation or exemplar state. Discarding a measurement means
+leaving the count, bucket counts, sum, min, max, and exemplars unchanged.
+These measurements MUST NOT cause exceptions to be thrown to the application,
+as required by [Error handling in OpenTelemetry](../error-handling.md).
+
+This recommendation applies to both Explicit Bucket Histogram Aggregation and
+Base2 Exponential Bucket Histogram Aggregation, so that changing the aggregation
+does not change which measurements contribute to the population. A single `NaN`
+or infinite measurement can permanently make a cumulative sum non-finite.
+
+This recommendation concerns non-finite input measurements only. Overflow of
+the sum from finite measurements is covered by
+[Numerical limits handling](#numerical-limits-handling).
+
 ##### Explicit Bucket Histogram Aggregation
 
 The Explicit Bucket Histogram Aggregation informs the SDK to collect data for
@@ -825,9 +849,8 @@ Implementations are REQUIRED to accept the entire normal range of IEEE
 floating point values (i.e., all values except for +Inf, -Inf and NaN
 values).
 
-Implementations SHOULD NOT incorporate non-normal values (i.e., +Inf,
--Inf, and NaNs) into the `sum`, `min`, and `max` fields, because these
-values do not map into a valid bucket.
+For non-finite input measurements, see the common
+[Histogram Aggregations](#histogram-aggregations) recommendation.
 
 Implementations MAY round subnormal values away from zero to the
 nearest normal value.
@@ -876,7 +899,7 @@ of metrics across successive collections.
 
 ### Start timestamps
 
-**Status**: [Development](../document-status.md)
+**Status**: [Stable](../document-status.md)
 
 The start timestamp for a timeseries is the timestamp which best represents
 the first possible moment a measurement for this timeseries could have been
@@ -1118,10 +1141,12 @@ This advisory parameter applies to all aggregations.
 specifies the recommended set of attribute keys for measurements aggregated to
 produce a metric stream.
 
-If the user has provided attribute keys via View(s), those keys take precedence.
-If no View is configured, or if a matching view does not specify attribute keys,
-the advisory parameter MUST be used (an empty list `[]` retains no attributes).
-If neither is provided, all attributes MUST be retained.
+If the user has provided attribute keys via matching View(s) for a resulting
+stream, the View configuration takes precedence (replacing the advisory
+parameter rather than combining with it). If no View matches, or if no matching
+View for the resulting stream specifies attribute keys, the advisory parameter
+MUST be used (an empty list `[]` retains no attributes). If neither is provided,
+all attributes MUST be retained.
 
 #### Instrument advisory parameter: `OptIn`
 
@@ -2028,9 +2053,10 @@ it MUST handle all the possible values. For example, if the language runtime
 supports [IEEE 754](https://en.wikipedia.org/wiki/IEEE_754), the SDK needs to
 handle NaNs and Infinites.
 
-It is unspecified _how_ the SDK should handle the input limits. The SDK authors
-MAY leverage/follow the language runtime behavior for better performance, rather
-than perform a check on each value coming from the API.
+Except as specified for [Histogram Aggregations](#histogram-aggregations),
+handling of input limits is unspecified. The SDK authors MAY leverage/follow
+the language runtime behavior for better performance, rather than perform a
+check on each value coming from the API.
 
 It is unspecified _how_ the SDK should handle the output limits (e.g. integer
 overflow). The SDK authors MAY rely on the language runtime behavior as long as

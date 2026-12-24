@@ -46,6 +46,7 @@ weight: 3
     + [CompositeSampler](#compositesampler)
       - [ComposableSampler](#composablesampler)
         * [GetSamplingIntent](#getsamplingintent)
+        * [GetDescription](#getdescription-1)
       - [Built-in ComposableSamplers](#built-in-composablesamplers)
         * [ComposableAlwaysOn](#composablealwayson)
         * [ComposableAlwaysOff](#composablealwaysoff)
@@ -60,10 +61,9 @@ weight: 3
       - [Do not overwrite explicit randomness](#do-not-overwrite-explicit-randomness)
       - [Root samplers set explicit randomness for non-random TraceIDs](#root-samplers-set-explicit-randomness-for-non-random-traceids)
     + [Presumption of TraceID randomness](#presumption-of-traceid-randomness)
-    + [IdGenerator randomness](#idgenerator-randomness)
 - [Span Limits](#span-limits)
 - [ID Generators](#id-generators)
-  * [IdGenerator randomness](#idgenerator-randomness-1)
+  * [IdGenerator randomness](#idgenerator-randomness)
 - [Span processor](#span-processor)
   * [Interface definition](#interface-definition)
     + [OnStart](#onstart)
@@ -681,19 +681,23 @@ The CompositeSampler takes a ComposableSampler as input and uses it as a delegat
 The process of constructing the final SamplingResult in response to a call to ShouldSample consists of the following steps.
 
 * The sampler calls `GetSamplingIntent` on the delegate (see ComposableSampler below),
-* If the received THRESHOLD value is `null`, the sampling decision is `DROP`, otherwise
-* The sampler checks the received `adjusted_count_reliable`, and in case of `true` derives the Randomness value R from the TraceState or TraceId as described in [Randomness Value (R)](./tracestate-probability-sampling.md#randomness-value-r), and in case of `false` it generates a new Randomness value R by hex-encoding a new random 56-bit number
-* The sampler compares (lexicographically or by other means, depending on the implementation) the received THRESHOLD value with the Randomness value R to arrive at the final sampling `Decision` as described in [Decision algorithm](./tracestate-probability-sampling.md#decision-algorithm),
-* The sampler calls the received `trace_state_provider` function passing the parent `Tracestate` and the final sampling `Decision` to get the new `Tracestate` to be associated with the `Span`,
+* If the received `threshold` value is `null` (or absent/invalid in language-idiomatic representations), the sampling decision is `DROP`, otherwise
+* The sampler checks the received `adjusted_count_reliable`, and in case of `true` derives the Randomness value R from the TraceState or TraceId as described in [Randomness Value (R)](./tracestate-probability-sampling.md#randomness-value-r), and in case of `false` it generates a new random 56-bit Randomness value R (implementations MAY skip generating a random number when `threshold` is `0`, since `R >= 0` always holds)
+* The sampler compares (lexicographically or by other means, depending on the implementation) the received `threshold` value with the Randomness value R to arrive at the final sampling `Decision` as described in [Decision algorithm](./tracestate-probability-sampling.md#decision-algorithm),
+* Starting from the parent `TraceState` (or an empty `TraceState` if none is present), if `trace_state_provider` is provided, the sampler calls it with that `TraceState` and the final sampling `Decision` to get the base `TraceState` for the `Span`,
 * In case of positive sampling decision:
-  - the sampler calls the received `attributes_provider` function to determine the set of `Attributes` to be added to the `Span`,
-  - if the `adjusted_count_reliable` is `true` it modifies the `th` value for the `ot` key in the `Tracestate` according to the received THRESHOLD; if the returned value was `false`, it removes the `th` value for the `ot` key from the `Tracestate`,
-* In case of negative sampling decision, it removes the `th` value for the `ot` key from the `Tracestate`.
+  - if `attributes_provider` is provided, the sampler calls it to determine the set of `Attributes` to be added to the `Span`,
+  - if `adjusted_count_reliable` is `true` it modifies the `th` value for the `ot` key in the `TraceState` according to the received `threshold`; if `adjusted_count_reliable` is `false`, it removes the `th` value for the `ot` key from the `TraceState`,
+* In case of negative sampling decision, the sampler MUST NOT call `attributes_provider` (returning no attributes in the `SamplingResult`), and removes the `th` value for the `ot` key from the `TraceState`.
+* When updating or removing `th`, the sampler MUST preserve all non-`ot` entries from the base `TraceState` as well as `rv` and any other sub-keys in `ot` (subject to [TraceState](./tracestate-handling.md#setting-values) and W3C TraceContext size and member limits). If removing `th` leaves the `ot` entry empty, the `ot` entry MUST be removed from the outgoing `TraceState`.
+
+`CompositeSampler`'s [`GetDescription`](#getdescription) MUST return or include
+the delegate's [`GetDescription`](#getdescription-1) value.
 
 ##### ComposableSampler
 
 ComposableSampler is a specialized interface that is used by the CompositeSampler.
-It introduces a composable approach to sampling by defining a new method called `GetSamplingIntent`, which allows multiple samplers to work together in making a sampling decision.
+It introduces a composable approach to sampling by defining `GetSamplingIntent` (which allows multiple samplers to work together in making a sampling decision) and `GetDescription`.
 
 ###### GetSamplingIntent
 
@@ -714,7 +718,7 @@ state.
 
 The method returns a `SamplingIntent` structure with the following elements:
 
-* `threshold` - The sampling threshold value. A lower threshold increases the likelihood of sampling.
+* `threshold` - The 56-bit rejection threshold value in `[0, 2^56 - 1]`, or `null` (or a language-idiomatic absent/invalid sentinel) to indicate `DROP`. A lower threshold increases the likelihood of sampling.
 * `adjusted_count_reliable` - A boolean indicating if the threshold can be reliably used for
    [Span-to-Metrics estimation](./tracestate-probability-sampling.md#sampling-related-terms).
 * `attributes_provider` - An optional provider of attributes to be added to the span if it is sampled.
@@ -722,10 +726,21 @@ The method returns a `SamplingIntent` structure with the following elements:
 
 Note that `trace_state_provider` may be a significant source of
 complexity.  ComposableSamplers MUST NOT modify the OpenTelemetry
-TraceState (i.e., the `ot` sub-key of TraceState).  The calling
-CompositeSampler SHOULD update the threshold of the outgoing
-TraceState, as described above. The explicit
-randomness values MUST not be modified.
+TraceState (i.e., the `ot` entry of TraceState).  The calling
+CompositeSampler MUST update or remove the `th` sub-key of the outgoing
+TraceState, as described above, and MUST NOT overwrite or remove an
+existing explicit randomness value (`rv`) or other `ot` sub-keys (subject
+to [TraceState](./tracestate-handling.md#setting-values) size limits).
+
+###### GetDescription
+
+Returns the composable sampler name or short description with its configuration,
+for use in debug pages, logs, and the wrapping `CompositeSampler`'s
+[`GetDescription`](#getdescription).
+
+Description MAY change over time, for example, if the sampler supports dynamic
+configuration or otherwise adjusts its parameters. Callers SHOULD NOT cache the
+returned value.
 
 ##### Built-in ComposableSamplers
 
@@ -744,18 +759,20 @@ randomness values MUST not be modified.
 ###### ComposableProbability
 
 * Returns a `SamplingIntent` with threshold determined by the configured sampling ratio
-* Sets `adjusted_count_reliable` to `true`
+* Sets `adjusted_count_reliable` to `true` (except when `ratio` is `0` or rounds to `2^56`, see below)
 * Does not add any attributes
 
 **Required parameters:**
 
 * `ratio` - A value between `2^-56` and 1.0 (inclusive) representing the desired probability of sampling.
 
-A ratio value of 0 is considered non-probabilistic. For the zero case
-a `ComposableAlwaysOff` instance SHOULD be returned instead.
+A ratio value of 0 is considered non-probabilistic. For the zero case (or a
+positive ratio that rounds to a rejection threshold of `2^56`), implementations
+SHOULD return the same `SamplingIntent` as `ComposableAlwaysOff` (or return a
+`ComposableAlwaysOff` instance).
 
 Note that the top-level `ProbabilitySampler` can be implemented using
-a `Composite(ComposableProbability(ratio))` configuration.
+a `CompositeSampler(ComposableProbability(ratio))` configuration.
 
 ###### ComposableParentThreshold
 
@@ -771,17 +788,19 @@ a `Composite(ComposableProbability(ratio))` configuration.
 
 ###### ComposableRuleBased
 
-* Evaluates a series of rules based on predicates and returns the `SamplingIntent` from the first matching sampler
-* If no rules match, returns a non-sampling intent
+* Evaluates the configured rules in order and returns the `SamplingIntent` from the first rule whose predicate matches (without evaluating subsequent rules)
+* If `rules` is empty or no predicate matches, returns a non-sampling intent (no threshold, `adjusted_count_reliable` set to `false`, no attributes, and no `TraceState` modification)
 
 **Required parameters:**
 
-* `rules` - A list of (Predicate, ComposableSampler) pairs, where Predicate is a function that evaluates whether a rule applies
+* `rules` - A list of `(Predicate, ComposableSampler)` pairs, where `Predicate` is a function that evaluates whether a rule applies
+
+`Predicate` receives the same read-only arguments as `GetSamplingIntent` (which excludes `TraceId`) and returns a boolean. To preserve consistent probability sampling, `Predicate`s MUST NOT modify the passed arguments and MUST NOT depend on trace randomness (explicit `rv` or the randomness bits of the parent `SpanContext`'s `TraceId`) or the parent's *sampled* flag.
 
 ###### ComposableAnnotating
 
 * Delegates the sampling decision to another sampler but adds attributes to sampled spans
-* Returns a `SamplingIntent` that combines the delegate's threshold with additional attributes
+* Returns a `SamplingIntent` that preserves the delegate's `threshold`, `adjusted_count_reliable`, and `trace_state_provider`, and merges the configured `attributes` with any attributes produced by the delegate (with the configured `attributes` taking precedence on key conflicts)
 
 **Required parameters:**
 
@@ -797,11 +816,11 @@ An example of creating a composite sampler configuration:
 rootSampler = ComposableRuleBased([
   (isHealthCheck, ComposableAlwaysOff),
   (isCheckout, ComposableAlwaysOn),
-  (isAnything, ComposableTraceIDRatio(0.1))
+  (isAnything, ComposableProbability(0.1))
 ])
 
-// Create a parent-based sampler for child spans
-finalSampler = ComposableParentThreshold(rootSampler)
+// Create a parent-based composite sampler for child spans
+finalSampler = CompositeSampler(ComposableParentThreshold(rootSampler))
 ```
 
 This example creates a configuration where:
@@ -840,7 +859,7 @@ For root span contexts, the SDK SHOULD implement the TraceID randomness requirem
 
 #### Random trace flag
 
-For root span contexts, the SDK SHOULD set the `Random` flag in the trace flags when it generates TraceIDs that meet the [W3C Trace Context Level 2 randomness requirements][W3CCONTEXTTRACEID].
+For root span contexts, the SDK SHOULD set the `Random` flag in the trace flags when it generates TraceIDs that meet the [W3C Trace Context Level 2 randomness requirements][W3CCONTEXTTRACEID]. See [IdGenerator randomness](#idgenerator-randomness) for `IdGenerator` extension point requirements.
 
 #### Explicit randomness
 
@@ -861,7 +880,7 @@ value.
 
 When the SDK has generated a TraceID that does not meet the [W3C Trace
 Context Level 2 randomness requirements][W3CCONTEXTTRACEID], indicated
-by an unset trace random flag, and when the the [`rv` sub-key of the
+by an unset trace random flag, and when the [`rv` sub-key of the
 OpenTelemetry TraceState][OTELRVALUE] is not already set, the Root
 sampler has the opportunity to insert an explicit randomness value.
 
@@ -880,10 +899,6 @@ tracestate: ot=rv:7479cfb506891d
 #### Presumption of TraceID randomness
 
 For all span contexts, OpenTelemetry samplers SHOULD presume that TraceIDs meet the W3C Trace Context Level 2 randomness requirements, unless an explicit randomness value is present in the [`rv` sub-key of the OpenTelemetry TraceState][OTELRVALUE].
-
-#### IdGenerator randomness
-
-If the SDK uses an `IdGenerator` extension point, the SDK SHOULD allow the extension to determine whether the Random flag is set when new IDs are generated.
 
 ## Span Limits
 
@@ -958,6 +973,8 @@ OpenTelemetry [Core packages](../overview.md#core-packages).
 ### IdGenerator randomness
 
 **Status**: [Development](../document-status.md)
+
+If the SDK uses an `IdGenerator` extension point, the SDK SHOULD allow the extension to determine whether the [Random flag](#random-trace-flag) is set when new IDs are generated.
 
 Custom implementations of the `IdGenerator` SHOULD identify themselves
 appropriately when all generated TraceID values meet the [W3C Trace
@@ -1352,6 +1369,11 @@ to be called concurrently.
 **Sampler** -  `ShouldSample` and `GetDescription` MUST be safe to be called
 concurrently. `Shutdown` MUST be safe to be called concurrently with itself
 and the other `Sampler` methods.
+
+**Status**: [Development](../document-status.md) - **ComposableSampler** -
+`GetSamplingIntent`, `GetDescription`, `ComposableRuleBased` predicates, and
+any `attributes_provider` or `trace_state_provider` callbacks returned in a
+`SamplingIntent` MUST be safe to be called concurrently.
 
 **Span processor** - all methods MUST be safe to be called concurrently.
 
