@@ -190,10 +190,10 @@ Only the producer of an entity knows how it generated that entity's ID. A
 component that detects a scoping entity adds its own entity to the Resource and
 leaves the scoped entity unchanged.
 
-OpenTelemetry Semantic Conventions MUST declare the ID Scope of every defined
-entity type, and for a `local` scope the Scope Entity Types it can have. There
-MAY be more than one: a `process` is scoped by a `host` in one deployment and by
-a `container` in another. The producer records which one applies. The declared
+OpenTelemetry Semantic Conventions MUST declare the ID Scopes every defined
+entity type can have, and for a `local` scope the Scope Entity Types. There MAY
+be more than one of each: a `process` is scoped by a `host` in one deployment and
+by a `container` in another. The producer records which one applies. Each declared
 scope SHOULD be the widest one the ID generation scheme guarantees. A narrower
 scope makes the identity depend on a scoping entity it does not need.
 
@@ -363,7 +363,7 @@ _Note: These examples MAY diverge from semantic conventions._
     </td>
     <td>host.id
     </td>
-    <td>global when <code>host.id</code> is a machine ID;<br/>local, within <code>cloud</code>, when it is a cloud instance ID
+    <td>global, when <code>host.id</code> is a machine ID
     </td>
     <td>host.arch<br/>
         host.name<br/>
