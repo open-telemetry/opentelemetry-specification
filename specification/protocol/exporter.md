@@ -4,7 +4,7 @@ linkTitle: Exporter
 
 # OpenTelemetry Protocol Exporter
 
-**Status**: [Stable](../document-status.md)
+**Status**: [Mixed](../document-status.md)
 
 This document specifies the configuration options available to the OpenTelemetry Protocol ([OTLP](../../oteps/0035-opentelemetry-protocol.md)) Exporter as well as the retry behavior.
 
