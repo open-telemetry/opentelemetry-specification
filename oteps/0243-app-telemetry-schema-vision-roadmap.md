@@ -98,7 +98,7 @@ Examples of use cases include:
   * And more.
 
 This recent [paper](https://arxiv.org/pdf/2311.07509#:~:text=The%20results%20of%20the%20benchmark%20provide%20evidence%20that%20supports%20our,LLM%20without%20a%20Knowledge%20Graph)
-from [data.world](https://data.world/home/), along with
+from [data.world](https://data.world/), along with
 the [MetricFlow framework](https://docs.getdbt.com/docs/build/about-metricflow)
 which underpins the [dbt Semantic Layer](https://www.getdbt.com/product/semantic-layer),
 highlights the significance of adopting a schema-first approach in data

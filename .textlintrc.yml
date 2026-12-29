@@ -29,6 +29,7 @@ rules:
       - 'Local[ -]?Storage'
       - 'readme(s)?'
       - 'to-?do(s)?(?=[ ,.])'
+      - 'web[- ]?site(s)?'
       - "indexes\\b"
       - "repo\\b"
       - 'KeyValue(?:AndUnit)?'

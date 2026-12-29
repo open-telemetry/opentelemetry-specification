@@ -76,7 +76,7 @@ is not recommended for the following scenarios:
  `Baggage` itself may not be properly propagated.
   See [Span Shim and SpanContext Shim relationship](#span-shim-and-spancontext-shim-relationship).
 * For languages with **implicit** in-process propagation support in OpenTelemetry
-  and none in OpenTracing (e.g. Javascript), as it breaks the expected propagation
+  and none in OpenTracing (e.g. JavaScript), as it breaks the expected propagation
   semantics and may lead to incorrect `Context` usage and incorrect traces.
   See [Implicit and Explicit support mismatch](#implicit-and-explicit-support-mismatch).
 
@@ -349,7 +349,7 @@ Parameters:
 - The baggage value, a string.
 
 Creates a new `SpanContext` Shim with a new OpenTelemetry `Baggage` containing
-the specified `Baggage` key/value pair, and sets it as the current instance for
+the specified `Baggage` key-value pair, and sets it as the current instance for
 this `Span` Shim.
 
 This operation MUST be safe to be called concurrently.
@@ -380,7 +380,7 @@ Parameters:
 - The tag value, which must be either a string, a boolean value, or a numeric type.
 
 Calls `Set Attribute` on the underlying OpenTelemetry `Span` with the specified
-key/value pair.
+key-value pair.
 
 The `error` tag MUST be
 [mapped](https://github.com/opentracing/specification/blob/master/semantic_conventions.md#standard-span-tags-and-log-fields)
@@ -397,11 +397,11 @@ MUST be converted to a string.
 
 Parameters:
 
-- A set of key/value pairs, where keys must be strings, and the values may have
+- A set of key-value pairs, where keys must be strings, and the values may have
   any type.
 
 Calls `Add Events` on the underlying OpenTelemetry `Span` with the specified
-key/value pair set.
+key-value pair set.
 
 The `Add Event`'s `name` parameter MUST be the value with the `event` key in
 the pair set, or else fallback to use the `log` literal string.
@@ -413,10 +413,10 @@ to an `Event` with the conventions outlined in the
 
 - If an entry with `error.object` key exists and the value is a language-specific
   error object, a call to `RecordException(e)` is performed along the rest of
-  the specified key/value pair set as additional event attributes.
+  the specified key-value pair set as additional event attributes.
 - Else, a call to `AddEvent` is performed with `name` being set to `exception`,
-  along the specified key/value pair set as additional event attributes,
-  including mapping of the following key/value pairs:
+  along the specified key-value pair set as additional event attributes,
+  including mapping of the following key-value pairs:
   - `error.kind` maps to `exception.type`.
   - `message` maps to `exception.message`.
   - `stack` maps to `exception.stacktrace`.
