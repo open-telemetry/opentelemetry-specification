@@ -108,8 +108,14 @@ configuration.
 The unit is part of the value's identity. `cpu`/`nanoseconds` and
 `cpu`/`milliseconds` describe the same concept. While [pprof](https://github.com/google/pprof)
 converts between time units (`seconds`, `milliseconds`, `microseconds`,
-`nanoseconds`) and byte units when displaying profiles, producers SHOULD emit
-the units used by the listed values: `nanoseconds`, `bytes` or `count`.
+`nanoseconds`) and byte units when displaying profiles, producers SHOULD NOT
+introduce other units for the listed types. They SHOULD emit the units of the
+listed values: `nanoseconds`, `bytes` or `count`. This does not apply to custom
+types, such as `cycles`, or to lossless [pprof](./pprof.md) round-tripping.
+
+`ValueType` units are the full unit names used by `pprof`, not
+[UCUM](https://ucum.org/) codes such as `By` or `ns`. UCUM codes are used only
+by [`KeyValueAndUnit`](./data-format.md#message-keyvalueandunit).
 
 | Profile field | Known values |
 | ------------- | ------------ |
@@ -230,6 +236,11 @@ pair or different ones:
 - `sample_type`=(`inuse_space`, `bytes`) with `period_type`=(`space`, `bytes`)
   describes an allocation profile where the recorded value is the live heap,
   while sampling is done by the number of cumulatively allocated bytes.
+
+Except for `samples`/`count`, `period_type` and `period` are descriptive only.
+They do not rescale `Sample.values`, also not for `off_cpu` or `inuse_space`.
+When `period_type` is set, `period` SHOULD be positive, because `period`
+defaults to `0`.
 
 The known values are:
 
