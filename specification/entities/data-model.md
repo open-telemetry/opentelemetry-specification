@@ -170,7 +170,7 @@ Every entity therefore records an **ID Scope**, and when that scope is `local`, 
 
 | ID Scope | Scope Entity Type | Meaning |
 | -------- | ----------------- | ------- |
-| `global` | MUST be empty | The ID is unique on its own, because it comes from a scheme that produces globally unique values, such as a UUID. Any two observers of the same entity produce the same ID. |
+| `global` | MUST be empty | The ID is unique on its own: no entity scopes it. Either it comes from a scheme that produces globally unique values, such as a UUID, or whoever assigns it keeps it unique among all entities of that type. |
 | `local` | MUST be set | The ID is unique only within an entity of that type, because whatever assigns it only avoids collisions within that entity. |
 | `unspecified` | MUST be empty | The producer did not state the scope. The identity is [unresolved](#unresolved-identity). |
 
@@ -410,6 +410,30 @@ _Note: These examples MAY diverge from semantic conventions._
     <td>local, within <code>k8s.pod</code>
     </td>
     <td>k8s.container.restart_count
+    </td>
+   </tr>
+   <tr>
+    <td>Service Namespace
+    </td>
+    <td><pre>service.namespace</pre>
+    </td>
+    <td>service.namespace
+    </td>
+    <td>global
+    </td>
+    <td>
+    </td>
+   </tr>
+   <tr>
+    <td>Service
+    </td>
+    <td><pre>service</pre>
+    </td>
+    <td>service.name
+    </td>
+    <td>local, within <code>service.namespace</code>;<br/>global, when the service has no namespace
+    </td>
+    <td>service.version
     </td>
    </tr>
    <tr>

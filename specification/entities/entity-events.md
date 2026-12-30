@@ -330,6 +330,8 @@ LogRecord:
     entity.id:
       process.pid: 4821
       process.start_time: 1736928900
+    entity.id_scope.kind: local
+    entity.id_scope.entity_type: host
     entity.description:
       process.executable.name: payment-service
       process.executable.path: /usr/bin/payment-service
@@ -407,8 +409,12 @@ LogRecord:
     entity.type: service.namespace
     entity.id:
       service.namespace: prod
+    entity.id_scope.kind: global
     entity.report.interval: 300
 ```
+
+For a service with no namespace, the SDK emits no `service.namespace` entity and reports
+`entity.id_scope.kind: global` on the `service` event.
 
 ### Identity Scope
 
