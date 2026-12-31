@@ -237,7 +237,8 @@ See the protobuf [specification](https://github.com/search?q=repo%3Aopen-telemet
 
 ### Message `ValueType`
 
-Describes the type and units of a value.
+Describes the type and units of a value. For the known `sample_type` and
+`period_type` values please see [Profiles](./README.md#sample-types).
 
 See the protobuf [specification](https://github.com/search?q=repo%3Aopen-telemetry%2Fopentelemetry-proto+path%3Aopentelemetry%2Fproto%2Fprofiles%2Fv1development%2Fprofiles.proto+%22message+ValueType+%22&type=code) for more information.
 
