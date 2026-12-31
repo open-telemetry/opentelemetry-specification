@@ -149,6 +149,7 @@ The following table lists the current status of all SDK plugin components in the
 | [exemplar reservoir](../metrics/sdk.md#exemplarreservoir)                                   | not yet available [#189](https://github.com/open-telemetry/opentelemetry-configuration/issues/189)                         | error                                 |
 | [log record exporter](../logs/sdk.md#logrecordexporter)                                     | [LogRecordExporter](https://opentelemetry.io/docs/specs/otel-config/types/#type-logrecordexporter)                         | error                                 |
 | [log record processor](../logs/sdk.md#logrecordprocessor)                                   | [LogRecordProcessor](https://opentelemetry.io/docs/specs/otel-config/types/#type-logrecordprocessor)                       | error                                 |
+| [proxy authentication](../protocol/exporter.md#proxy-authentication)                        | not yet available [#807](https://github.com/open-telemetry/opentelemetry-configuration/pull/807)                           | error                                 |
 
 **[1]**: Behavior when no `PluginComponentProvider` is registered for a name referenced in the configuration model. See [Create](#create) for details.
 
