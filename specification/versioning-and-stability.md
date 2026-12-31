@@ -271,8 +271,8 @@ convention and are allowed (or expected) to change. A few examples:
 The list of telemetry fields which are covered by stability guarantees MAY be
 extended.
 
-Changes to semantic conventions in this specification are allowed, provided that
-the changes can be described by schema files. The following changes can be
+Changes to [semantic conventions](semantic-conventions.md) are allowed, provided
+that the changes can be described by schema files. The following changes can be
 currently described and are allowed:
 
 - Renaming of span, metric, log and resource attributes.
@@ -280,7 +280,8 @@ currently described and are allowed:
 - Renaming of span events.
 
 All such changes MUST be described in the OpenTelemetry
-[Schema File Format](schemas/file_format_v1.1.0.md) and published in this repository.
+[Schema File Format](schemas/file_format_v1.1.0.md) and published in the
+[semantic conventions repository](https://github.com/open-telemetry/semantic-conventions).
 For details see [how OpenTelemetry Schemas are published](schemas/README.md#opentelemetry-schema).
 
 See the [Telemetry Stability](telemetry-stability.md) document for details on how

@@ -114,11 +114,12 @@ how the schemas work:
   the point of use (e.g. a dashboard may define which schema version it
   expects).
 
-- OpenTelemetry publishes a telemetry schema as part of the specification. The
+- OpenTelemetry publishes a telemetry schema as part of
+  [Semantic Conventions](../semantic-conventions.md). The
   schema contains the list of transformations that semantic conventions undergo.
   The schema is to be available, to be referred and downloaded at a well known URL:
   `https://opentelemetry.io/schemas/<version>` (where `<version>` matches the
-  specification version number).
+  semantic conventions version number).
 
 - OpenTelemetry instrumentation libraries include the OpenTelemetry Schema URL
   in all emitted telemetry. This is currently work-in-progress,
