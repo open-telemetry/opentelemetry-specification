@@ -19,6 +19,9 @@ release.
   document `ComposableSampler.GetDescription`, and add `ComposableSampler`
   concurrency requirements.
   ([#5454](https://github.com/open-telemetry/opentelemetry-specification/pull/5454))
+- Add Development `zc` sub-key to the OpenTelemetry TraceState to mark spans
+  with an adjusted count of zero.
+  ([#5502](https://github.com/open-telemetry/opentelemetry-specification/pull/5502))
 
 ### Metrics
 
