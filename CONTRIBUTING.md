@@ -24,7 +24,11 @@ directly via pull request with no associated issue.
 ### Smaller Changes
 
 _Examples: defining a new term, adding a new optional parameter to an existing
-API, stabilizing an existing feature, tightening a SHOULD to a MUST._
+API, stabilizing an existing feature, tightening a SHOULD to a MUST in a
+[Development](./specification/maturity-levels.md#development) section
+(tightening requirements in a
+[Stable](./specification/maturity-levels.md#stable) section is a breaking
+change)._
 
 [Create an issue](https://github.com/open-telemetry/opentelemetry-specification/issues/new/choose)
 describing the proposed change and wait for acceptance before opening a PR.
@@ -159,8 +163,10 @@ and regenerate:
 make compliance-matrix
 ```
 
-Compliance matrix updates do not require a CHANGELOG entry. Use a `chore:`
-prefix in the PR title (e.g., `chore: Update .NET compliance matrix`).
+Language compliance matrix updates do not require a CHANGELOG entry. Include
+`[chore]` or a `chore:` prefix in the PR title (e.g.,
+`chore: Update .NET compliance matrix`), or ask a maintainer to add the
+`Skip Changelog` label.
 
 ## Pull Requests
 
