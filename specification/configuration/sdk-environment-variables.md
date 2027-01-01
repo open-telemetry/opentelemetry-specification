@@ -29,7 +29,6 @@ aliases:
 - [Span Limits](#span-limits)
 - [LogRecord Limits](#logrecord-limits)
 - [OTLP Exporter](#otlp-exporter)
-- [Zipkin Exporter](#zipkin-exporter)
 - [Prometheus Exporter](#prometheus-exporter)
 - [Exporter Selection](#exporter-selection)
   * [In-development Exporter Selection](#in-development-exporter-selection)
@@ -208,24 +207,6 @@ See the SDK [LogRecord Limits](../logs/sdk.md#logrecord-limits) section for the 
 
 See [OpenTelemetry Protocol Exporter Configuration Options](../protocol/exporter.md).
 
-## Zipkin Exporter
-
-**Status**: [Deprecated](../document-status.md)
-
-| Name                          | Description                                                                        | Default                              | Type        |
-|-------------------------------|------------------------------------------------------------------------------------|--------------------------------------|-------------|
-| OTEL_EXPORTER_ZIPKIN_ENDPOINT | Endpoint for Zipkin traces                                                         | `http://localhost:9411/api/v2/spans` | [String][]  |
-| OTEL_EXPORTER_ZIPKIN_TIMEOUT  | Maximum time (in milliseconds) the Zipkin exporter will wait for each batch export | 10000                                | [Timeout][] |
-
-Additionally, the following environment variables are reserved for future
-usage in Zipkin Exporter configuration:
-
-- `OTEL_EXPORTER_ZIPKIN_PROTOCOL`
-
-This will be used to specify whether or not the exporter uses v1 or v2, JSON,
-thrift or protobuf.  As of 1.0 of the specification, there
-_is no specified default, or configuration via environment variables_.
-
 ## Prometheus Exporter
 
 **Status**: [Development](../document-status.md)
@@ -250,7 +231,6 @@ The implementation MAY accept a comma-separated list to enable setting multiple 
 Known values for `OTEL_TRACES_EXPORTER` are:
 
 - `"otlp"`: [OTLP](https://opentelemetry.io/docs/specs/otlp/)
-- `"zipkin"`: [Zipkin](https://zipkin.io/zipkin-api/) (Defaults to [protobuf](https://github.com/openzipkin/zipkin-api/blob/master/zipkin.proto) format)
 - `"console"`: [Standard Output](../trace/sdk_exporters/stdout.md)
 - `"logging"`: [Standard Output](../trace/sdk_exporters/stdout.md). It is a deprecated value left for backwards compatibility. It SHOULD
 NOT be supported by new implementations.
