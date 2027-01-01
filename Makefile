@@ -48,8 +48,19 @@ textlint-correction:
 	@if ! npm ls textlint; then npm ci --ignore-scripts; fi
 	npx textlint --fix .
 
+.PHONY: check-spec-links
+check-spec-links:
+	@matches=$$(find specification -type f -name '*.md' -exec grep -niE \
+		'\]\([[:space:]]*<?/specification(/|[)#>[:space:]]|$$)|^[[:space:]]*\[[^]]+\]:[[:space:]]*<?/specification(/|[#[:space:]>]|$$)|href=["'\'']/specification(/|[#"'\''])|https?://github\.com/open-telemetry/opentelemetry-specification/(blob|tree)/[^[:space:])>"'\'']+/specification(/|[)#>"'\''[:space:]]|$$)' \
+		/dev/null {} + 2>&1 || true); \
+	if [ -n "$$matches" ]; then \
+		echo "Error: Use relative Markdown links instead of root-relative /specification/ or absolute GitHub specification/ links inside specification/:"; \
+		printf '%s\n' "$$matches"; \
+		exit 1; \
+	fi
+
 .PHONY: markdown-link-check
-markdown-link-check:
+markdown-link-check: check-spec-links
 	docker run --rm \
 		--mount 'type=bind,source=$(PWD),target=/home/repo' \
 		lycheeverse/lychee:sha-8222559@sha256:6f49010cc46543af3b765f19d5319c0cdd4e8415d7596e1b401d5b4cec29c799 \

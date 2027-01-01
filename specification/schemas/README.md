@@ -236,7 +236,7 @@ defined by SemVer 2.0 specification. See how ordering is used in the
 rules the schema version numbers do not carry any other semantic meaning.
 
 OpenTelemetry schema version numbers match OpenTelemetry
-[Semantic Conventions](/specification/semantic-conventions.md) version
+[Semantic Conventions](../semantic-conventions.md) version
 numbers, see more details [here](#opentelemetry-schema).
 
 ## OTLP Support
