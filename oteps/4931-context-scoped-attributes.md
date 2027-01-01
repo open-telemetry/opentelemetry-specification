@@ -126,7 +126,7 @@ This also explains the functional & API differences:
 ### Comparing Context-scoped attributes to Instrumentation Scope Attributes
 
 Context-scoped attributes and
-[Instrumentation Scope attributes](https://github.com/open-telemetry/oteps/pull/201)
+[Instrumentation Scope attributes](./0201-scope-attributes.md)
 have these commonalities:
 
 * Both have "scope" in the name.
@@ -265,7 +265,7 @@ in what is possible:
   processing, and can make additional buffering and/or reprocessing (e.g. repeated
   on-read processing) necessary.
 * To only propagate the attributes within a service,
-  [open-telemetry/oteps#182](https://github.com/open-telemetry/oteps/pull/182)
+  [OTEP #182](./0182-otlp-remote-parent.md)
   (sending the `IsRemote` property of the parent span Context in the OTLP protocol)
   would be required. This would also require using OTLP, or another protocol
   (is there any?) that transports this information. Also, the OTLP exporters &

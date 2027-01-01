@@ -458,4 +458,4 @@ automatically.
 ### References
 
 * Configuration
-  proposal ([OTEP #225](https://github.com/open-telemetry/oteps/pull/225))
+  proposal ([OTEP #225](../../oteps/0225-configuration.md))

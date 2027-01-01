@@ -466,7 +466,7 @@ takes away control over Tracer overhead from non-roots in the trace.
 To support real-time span-to-metrics applications, this Sampler
 requires propagating the sampling probability or adjusted count of
 the context in effect when starting child spans.  This is expanded
-upon in [OTEP 168 (WIP)](https://github.com/open-telemetry/oteps/pull/168).
+upon in [OTEP 168 (WIP)](./0168-sampling-propagation.md).
 
 When propagating parent sampling probability, spans recorded by the
 `Parent` sampler could encode the adjusted count in the corresponding
@@ -579,7 +579,7 @@ trace with adjusted count `1/I`.
 
 Following the proposal for propagating consistent parent sampling
 probability developed in [OTEP
-168](https://github.com/open-telemetry/oteps/pull/168), this proposal
+168](./0168-sampling-propagation.md), this proposal
 is limited to adding a field to encode the parent sampling probability.
 The OTEP 168 proposal for propagation limits parent sampling
 probabilities to powers of two, hence we are able to encode the
@@ -857,7 +857,7 @@ with a new field to be returned by all Samplers.
   probability Sampler. 
 ```
 
-See [OTEP 168](https://github.com/open-telemetry/oteps/pull/168) for
+See [OTEP 168](./0168-sampling-propagation.md) for
 details on how each of the built-in Samplers is expected to set
 `tracestate` for conveying sampling probabilities.
 

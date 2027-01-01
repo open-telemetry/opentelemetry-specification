@@ -61,9 +61,9 @@ record is, what data needs to be recorded, transferred, stored and interpreted
 by a logging system.
 
 This proposal defines a data model for [Standalone
-Logs](https://github.com/open-telemetry/oteps/blob/main/text/logs/0091-logs-vocabulary.md#standalone-log).
+Logs](./0091-logs-vocabulary.md#standalone-log).
 Relevant parts of it may be adopted for
-[Embedded Logs](https://github.com/open-telemetry/oteps/blob/main/text/logs/0091-logs-vocabulary.md#embedded-log)
+[Embedded Logs](./0091-logs-vocabulary.md#embedded-log)
 in a future OTEP.
 
 ## Design Notes
